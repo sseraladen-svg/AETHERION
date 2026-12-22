@@ -1,4 +1,4 @@
-"""Six small experiments. Each compares a method with a baseline on the same data.
+"""Small experiments. Each compares a method with a baseline on the same data.
 
 Every function takes a seed and returns {"method": score, "baseline": score}.
 Higher is always better.
@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from .core import Memory
-from .mind import Grid, Mind
+from .mind import Grid, Mind, Visit
 
 
 # ---------- shared: tiny logistic regression ----------
@@ -199,7 +199,7 @@ def causal(seed: int) -> dict:
 # ---------- harder problems ----------
 def five_tasks(seed: int) -> dict:
     """Five linear tasks learned one after another. Score = mean accuracy on all five.
-    Both arms get a separate weight block per task plus shared weights."""
+    Method: shared plus per-task weights with replay. Baseline: per-task weights only, no replay."""
     rng = np.random.default_rng(seed)
     directions = rng.normal(size=(5, 5))
 
@@ -213,47 +213,64 @@ def five_tasks(seed: int) -> dict:
     plain, replay, kept = np.zeros(36), np.zeros(36), []
     for k in range(5):
         x, y = task(k)
-        plain = _train(x, y, plain)
         xs, ys = [x] + [a for a, _ in kept], [y] + [b for _, b in kept]
         replay = _train(np.vstack(xs), np.concatenate(ys), replay)
+        own = x.copy()
+        own[:, :6] = 0
+        plain = _train(own, y, plain)
         keep = rng.choice(300, 60, replace=False)
         kept.append((x[keep], y[keep]))
     tests = [task(k) for k in range(5)]
 
-    def score(w):
-        return float(np.mean([_accuracy(x, y, w) for x, y in tests]))
+    def score(w, shared=True):
+        return float(np.mean([_accuracy(x if shared else np.c_[0 * x[:, :6], x[:, 6:]], y, w)
+                              for x, y in tests]))
 
-    return {"method": score(replay), "baseline": score(plain)}
+    return {"method": score(replay), "baseline": score(plain, shared=False)}
 
 
 def curiosity(seed: int) -> dict:
     """Unknown 10x10 maze, 1000 steps. Same memory and planner. Method searches for untried
-    actions anywhere; baseline only picks the least-tried action where it stands."""
+    actions anywhere; baseline moves to the least-visited neighbour."""
     grid = Grid(np.random.default_rng(seed))
 
-    def live(curious):
-        mind = Mind(Memory(), np.random.default_rng(seed + 1000), curious)
-        return mind.live(grid)
+    def live(cls):
+        return cls(Memory(), np.random.default_rng(seed + 1000)).live(grid)
 
-    return {"method": live(True), "baseline": live(False)}
+    return {"method": live(Mind), "baseline": live(Visit)}
 
 
 def hidden_cause(seed: int) -> dict:
-    """Like causal(), but Z is not recorded and its strength is unknown. Textbook case."""
+    """Z is not recorded; its strength and both noise sizes are unknown. Baseline: a classifier
+    trained on 400 labelled trials using observed statistics only."""
     rng = np.random.default_rng(seed)
-    by_intervention = by_observation = 0
-    for _ in range(100):
+
+    def trial():
         effect = float(rng.integers(0, 2))
+        strength, nx, ny = rng.uniform(0, 4), rng.uniform(0.5, 2), rng.uniform(0.5, 2)
         z = rng.normal(size=500)
-        x = z + rng.normal(size=500)
-        strength = rng.uniform(0, 4)
-        y = effect * x + strength * z + rng.normal(size=500)
-        xs, ys = x[:250], y[:250]
-        by_observation += (np.polyfit(xs, ys, 1)[0] > 1.0) == bool(effect)  # midpoint cut for average strength
+        x = z + nx * rng.normal(size=500)
+        y = effect * x + strength * z + ny * rng.normal(size=500)
+        slope, start = np.polyfit(x[:250], y[:250], 1)
+        rest = np.var(y[:250] - slope * x[:250] - start)
+        stats = np.array([slope, np.var(x[:250]), rest])
         forced = rng.normal(size=250)
-        y_do = effect * forced + strength * z[250:] + rng.normal(size=250)
-        by_intervention += (np.polyfit(forced, y_do, 1)[0] > 0.5) == bool(effect)
-    return {"method": by_intervention / 100, "baseline": by_observation / 100}
+        y_do = effect * forced + strength * z[250:] + ny * rng.normal(size=250)
+        return effect, np.r_[stats, stats ** 2, slope * stats[1:]], np.polyfit(forced, y_do, 1)[0]
+
+    train = [trial() for _ in range(400)]
+    test = [trial() for _ in range(100)]
+    features = np.array([t[1] for t in train])
+    mean, sd = features.mean(0), features.std(0)
+
+    def prepare(rows):
+        return np.c_[(np.array([t[1] for t in rows]) - mean) / sd, np.ones(len(rows))]
+
+    w = _train(prepare(train), np.array([t[0] for t in train]), np.zeros(9), epochs=1000)
+    truth = np.array([t[0] for t in test])
+    slopes = np.array([t[2] for t in test])
+    return {"method": float(((slopes > 0.5) == truth).mean()),
+            "baseline": _accuracy(prepare(test), truth, w)}
 
 
 EXPERIMENTS = {

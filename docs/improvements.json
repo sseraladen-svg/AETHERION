@@ -1,0 +1,17 @@
+{
+  "best": {
+    "optimism": true
+  },
+  "history": [
+    {
+      "tried": {
+        "optimism": true
+      },
+      "dev_gain": 10.7,
+      "dev_low": 8.896334763964163,
+      "adopted": true,
+      "held_gain": 9.6,
+      "held_low": 7.744043783694749
+    }
+  ]
+}

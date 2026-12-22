@@ -4,7 +4,11 @@ import pytest
 from aetherion.core import Agent, Board, Memory, calculate, plan
 from aetherion.experiments import EXPERIMENTS
 from aetherion.mind import Grid, Mind
-from aetherion.run import evaluate
+from aetherion.dashboard import page
+from aetherion.improve import improve
+from aetherion.more import MORE
+from aetherion.system import run
+from aetherion.run import evaluate, replicate
 
 
 def test_memory_persists_and_updates(tmp_path):
@@ -104,3 +108,42 @@ def test_walls_block_movement():
     grid = Grid(np.random.default_rng(0), size=4, wall_share=0)
     grid.walls = {(0, 1)}
     assert grid.step((0, 0), 0) == (0, 0)
+
+
+@pytest.mark.parametrize("name", list(MORE))
+def test_new_experiments_are_reproducible(name):
+    assert MORE[name](2) == MORE[name](2)
+
+
+def test_improvement_engine_keeps_only_real_gains():
+    noise = lambda p, s: (s % 3) * (1 if p["x"] else -1)
+    better = lambda p, s: p["x"] + (s % 2) * 0.1
+    assert improve(noise, {"x": 0}, [{"x": 0}])[0] == {"x": 0}
+    assert improve(better, {"x": 0}, [{"x": 1}, {"x": -5}])[0] == {"x": 1}
+
+
+def test_broken_experiment_is_recorded():
+    result = replicate("boom", lambda s: 1 / 0, Board())
+    assert result["verdict"] == "error"
+
+
+def test_dashboard_escapes_and_handles_missing_files(tmp_path):
+    assert "Experiments: 0" in page(str(tmp_path))
+    (tmp_path / "results.json").write_text('[{"name": "<b>", "verdict": "error", "error": "e"}]')
+    assert "&lt;b&gt;" in page(str(tmp_path))
+
+
+def test_joined_system_uses_every_part():
+    memory, board = Memory(), Board()
+    state = run(0, memory, board)
+    assert state["budget"] == 500
+    assert state["status"] == board.status(0)
+    assert memory.count("episodic") >= 3
+
+
+def test_old_blocked_memory_is_retried():
+    mind = Mind(Memory(), np.random.default_rng(0), retry_after=2)
+    mind.learn((0, 0), 1, (0, 0))
+    assert mind._known((0, 0), 1) == (0, 0)
+    mind.clock += 5
+    assert mind._known((0, 0), 1) is None

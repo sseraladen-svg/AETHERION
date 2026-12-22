@@ -2,32 +2,41 @@
   {
     "name": "five_task_replay",
     "method": 0.9305666666666669,
-    "baseline": 0.8163333333333334,
-    "diff": 0.11423333333333337,
-    "low": 0.09662508822373464,
-    "high": 0.1318415784429321,
+    "baseline": 0.9763333333333332,
+    "diff": -0.04576666666666666,
+    "low": -0.05256575713172065,
+    "high": -0.03896757620161266,
     "seeds": 20,
-    "verdict": "accepted"
+    "verdict": "rejected",
+    "fresh_diff": -0.04250000000000001,
+    "fresh_low": -0.046906476433475175,
+    "seconds": 1.71
   },
   {
     "name": "curious_maze",
     "method": 42.55,
-    "baseline": 23.35,
-    "diff": 19.2,
-    "low": 11.95186165048678,
-    "high": 26.44813834951322,
+    "baseline": 39.6,
+    "diff": 2.95,
+    "low": 0.27449513050143626,
+    "high": 5.625504869498564,
     "seeds": 20,
-    "verdict": "accepted"
+    "verdict": "accepted",
+    "fresh_diff": 4.05,
+    "fresh_low": 1.675841795415744,
+    "seconds": 45.14
   },
   {
     "name": "hidden_cause",
-    "method": 0.9964999999999999,
-    "baseline": 0.7414999999999999,
-    "diff": 0.255,
-    "low": 0.2368740882987917,
-    "high": 0.2731259117012083,
+    "method": 0.9945,
+    "baseline": 0.9339999999999999,
+    "diff": 0.0605,
+    "low": 0.048594662911224724,
+    "high": 0.07240533708877528,
     "seeds": 20,
-    "verdict": "accepted"
+    "verdict": "accepted",
+    "fresh_diff": 0.061999999999999986,
+    "fresh_low": 0.05281386189041221,
+    "seconds": 3.71
   },
   {
     "name": "continual_replay",
@@ -37,7 +46,10 @@
     "low": 0.09237052247699866,
     "high": 0.10475447752300131,
     "seeds": 20,
-    "verdict": "accepted"
+    "verdict": "accepted",
+    "fresh_diff": 0.09718749999999997,
+    "fresh_low": 0.09165099976510918,
+    "seconds": 0.29
   },
   {
     "name": "world_model_planning",
@@ -47,7 +59,10 @@
     "low": 0.20459500914183745,
     "high": 0.5084049908581624,
     "seeds": 20,
-    "verdict": "accepted"
+    "verdict": "accepted",
+    "fresh_diff": 0.3695,
+    "fresh_low": 0.23410074437102107,
+    "seconds": 0.31
   },
   {
     "name": "quantum_kernel",
@@ -57,7 +72,10 @@
     "low": -0.020356378836497137,
     "high": 0.007356378836497169,
     "seeds": 20,
-    "verdict": "rejected"
+    "verdict": "rejected",
+    "fresh_diff": -0.0005000000000000004,
+    "fresh_low": -0.014455857556765785,
+    "seconds": 0.2
   },
   {
     "name": "spiking_timing",
@@ -67,7 +85,10 @@
     "low": -0.03524217270288415,
     "high": -0.022757827297115906,
     "seeds": 20,
-    "verdict": "rejected"
+    "verdict": "rejected",
+    "fresh_diff": -0.03200000000000003,
+    "fresh_low": -0.03664299518516593,
+    "seconds": 0.26
   },
   {
     "name": "evolution_search",
@@ -77,7 +98,10 @@
     "low": 6.413704777574101,
     "high": 12.312271810938949,
     "seeds": 20,
-    "verdict": "accepted"
+    "verdict": "accepted",
+    "fresh_diff": 12.203156231993466,
+    "fresh_low": 9.297662317675075,
+    "seconds": 0.06
   },
   {
     "name": "causal_intervention",
@@ -87,6 +111,126 @@
     "low": 0.0,
     "high": 0.0,
     "seeds": 20,
-    "verdict": "rejected"
+    "verdict": "rejected",
+    "fresh_diff": 0.0,
+    "fresh_low": 0.0,
+    "seconds": 0.52
+  },
+  {
+    "name": "transfer_few_examples",
+    "method": 0.9030999999999999,
+    "baseline": 0.8051000000000001,
+    "diff": 0.09800000000000002,
+    "low": 0.07161744868278919,
+    "high": 0.12438255131721085,
+    "seeds": 20,
+    "verdict": "accepted",
+    "fresh_diff": 0.09435000000000002,
+    "fresh_low": 0.07448113029246176,
+    "seconds": 0.33
+  },
+  {
+    "name": "meta_learning_reptile",
+    "method": -1.0880350631831122,
+    "baseline": -1.0596964243290083,
+    "diff": -0.028338638854103947,
+    "low": -0.041880292029016095,
+    "high": -0.014796985679191795,
+    "seeds": 20,
+    "verdict": "rejected",
+    "fresh_diff": -0.017956280443830536,
+    "fresh_low": -0.03310324079593233,
+    "seconds": 0.48
+  },
+  {
+    "name": "changed_world_3pct",
+    "method": 54.2,
+    "baseline": 42.2,
+    "diff": 12.0,
+    "low": 10.02605167107567,
+    "high": 13.97394832892433,
+    "seeds": 20,
+    "verdict": "accepted",
+    "fresh_diff": 9.5,
+    "fresh_low": 6.693999255824085,
+    "seconds": 87.48
+  },
+  {
+    "name": "changed_world_10pct",
+    "method": 50.8,
+    "baseline": 44.0,
+    "diff": 6.8,
+    "low": 0.44689709487105134,
+    "high": 13.153102905128948,
+    "seeds": 20,
+    "verdict": "accepted",
+    "fresh_diff": 8.25,
+    "fresh_low": 3.1010610347603507,
+    "seconds": 92.2
+  },
+  {
+    "name": "changed_world_new_maze",
+    "method": 40.5,
+    "baseline": 44.05,
+    "diff": -3.55,
+    "low": -12.529863544056134,
+    "high": 5.429863544056135,
+    "seeds": 20,
+    "verdict": "rejected",
+    "fresh_diff": -7.75,
+    "fresh_low": -16.93974534492688,
+    "seconds": 99.07
+  },
+  {
+    "name": "retry_blocked_paths",
+    "method": 52.8,
+    "baseline": 50.8,
+    "diff": 2.0,
+    "low": -3.9780325710933218,
+    "high": 7.978032571093322,
+    "seeds": 20,
+    "verdict": "rejected",
+    "fresh_diff": 1.9,
+    "fresh_low": -2.7501899775000695,
+    "seconds": 91.66
+  },
+  {
+    "name": "neuroevolution",
+    "method": 0.9135,
+    "baseline": 0.9264999999999999,
+    "diff": -0.012999999999999979,
+    "low": -0.031164031431433502,
+    "high": 0.005164031431433543,
+    "seeds": 20,
+    "verdict": "rejected",
+    "fresh_diff": -0.03099999999999999,
+    "fresh_low": -0.052893725694579105,
+    "seconds": 2.88
+  },
+  {
+    "name": "ensemble_uncertainty",
+    "method": 0.9238571428571427,
+    "baseline": 0.9281428571428572,
+    "diff": -0.00428571428571427,
+    "low": -0.009441781993815707,
+    "high": 0.000870353422387166,
+    "seeds": 20,
+    "verdict": "rejected",
+    "fresh_diff": 0.0005714285714285505,
+    "fresh_low": -0.005530855358207535,
+    "seconds": 1.58
+  },
+  {
+    "name": "variational_quantum",
+    "method": 0.8205,
+    "baseline": 0.9430000000000002,
+    "diff": -0.12250000000000001,
+    "low": -0.15102350384355256,
+    "high": -0.09397649615644746,
+    "seeds": 20,
+    "verdict": "rejected",
+    "fresh_diff": -0.13899999999999998,
+    "fresh_low": -0.1586164581558177,
+    "seconds": 43.25
   }
 ]
