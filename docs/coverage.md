@@ -10,18 +10,18 @@ Not done = missing.
 | Working and procedural memory | Substitute | in core.Memory, not yet used by any run |
 | Associative memory | Done | Hopfield experiment |
 | Spatial memory | Substitute | maze map stored in memory |
-| Temporal, research, experience memory, consolidation | Not done | research results are stored; no consolidation |
-| Perception, representation, metacognition, goal management | Not done | only ensemble uncertainty touches metacognition |
+| Temporal, research, experience memory, consolidation | Substitute | research results stored; consolidation experiment |
+| Perception, representation, metacognition, goal management | Substitute | toy experiments in rest.py |
 | World model | Done | maze experiments (tabular, not latent) |
 | Continual, transfer, meta learning | Done | experiments |
-| Online, self-supervised, reinforcement, curriculum learning | Not done | |
+| Online, self-supervised, reinforcement, curriculum learning | Done | experiments in rest.py |
 | Quantum kernel, variational circuit | Substitute | exact simulation, no hardware |
 | Quantum error correction | Substitute | bit-flip repetition code, classical simulation |
-| Quantum generative, optimisation, reinforcement learning | Not done | |
+| Quantum generative, optimisation, reinforcement learning | Substitute | exact simulation, no hardware |
 | Neuromorphic | Substitute | one simulated spiking neuron, Hopfield |
 | Evolution, neuroevolution, genetic programming | Done | experiments |
 | Causal intervention, counterfactual | Done | textbook linear models |
-| Causal discovery | Not done | |
+| Causal discovery | Substitute | links only, no directions; textbook linear data |
 | Theorem proving | Substitute | small propositional prover, not Lean or Z3 |
 | Robotics | Substitute | simulated 2-joint arm, not ROS or Isaac |
 | Specialist research agents | Substitute | proposer and validator roles in researcher.py; fixed rules. An optional local model only sets the order |

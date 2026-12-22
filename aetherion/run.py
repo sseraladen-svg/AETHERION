@@ -15,6 +15,7 @@ from .core import Board
 from .experiments import EXPERIMENTS
 from .labs import LABS
 from .more import MORE
+from .rest import REST
 
 SEEDS = range(20)
 FRESH_SEEDS = range(100, 120)
@@ -83,7 +84,7 @@ def main(out: str = "docs") -> list[dict]:
     board = Board(str(folder / "board.db"))
     results = []
     with ProcessPoolExecutor() as pool:  # seeds run on all CPU cores
-        for name, fn in {**EXPERIMENTS, **MORE, **LABS}.items():
+        for name, fn in {**EXPERIMENTS, **MORE, **LABS, **REST}.items():
             results.append(replicate(name, fn, board, pool.map))
             (folder / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     (folder / "experiment_log.md").write_text(report(results), encoding="utf-8")

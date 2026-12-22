@@ -10,17 +10,17 @@ Python 3.11+, NumPy, SQLite, pytest
 ## Key files
 - aetherion/core.py: memory, tools, planner, agent, message board
 - aetherion/experiments.py: first experiments
-- aetherion/more.py, improve.py, system.py, dashboard.py, labs.py, researcher.py
+- aetherion/more.py, improve.py, system.py, dashboard.py, labs.py, rest.py, researcher.py
 - aetherion/mind.py: act, remember, plan, explore loop
 - aetherion/run.py: evaluation and report
 - docs/experiment_log.md: latest results
 
 ## Done
-- 24 experiments, 50 tests, research loop, dashboard, joined run, coverage checklist
-- Three independent reviews; the fixes after the third are not yet reviewed
+- 37 experiments, research loop, dashboard, joined run, coverage checklist
+- rest.py is not yet independently reviewed
 
 ## Results (docs/experiment_log.md)
-- 5 beat their baseline (2 of them are textbook checks), 19 did not. All toy problems.
+- 8 beat their baseline, 29 did not. All toy problems.
 
 ## Decisions
 - Every claim needs the strongest simple baseline found, then held-out seeds
@@ -30,5 +30,5 @@ Python 3.11+, NumPy, SQLite, pytest
 - None known
 
 ## Next
-1. Items marked "Not done" in docs/coverage.md
+1. Independent review of aetherion/rest.py
 2. Make the adopted maze setting the default

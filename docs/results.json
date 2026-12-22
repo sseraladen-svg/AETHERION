@@ -11,7 +11,7 @@
     "claim": 0,
     "fresh_diff": -0.04250000000000001,
     "fresh_low": -0.046906476433475175,
-    "seconds": 0.91
+    "seconds": 0.89
   },
   {
     "name": "curious_maze",
@@ -25,7 +25,7 @@
     "claim": 1,
     "fresh_diff": -9.45,
     "fresh_low": -11.73508606572338,
-    "seconds": 16.21
+    "seconds": 14.79
   },
   {
     "name": "hidden_cause",
@@ -39,7 +39,7 @@
     "claim": 2,
     "fresh_diff": 0.053000000000000005,
     "fresh_low": 0.044004071684191924,
-    "seconds": 2.39
+    "seconds": 2.4
   },
   {
     "name": "continual_replay",
@@ -53,7 +53,7 @@
     "claim": 3,
     "fresh_diff": -0.05681250000000001,
     "fresh_low": -0.06113848258468354,
-    "seconds": 0.23
+    "seconds": 0.3
   },
   {
     "name": "world_model_planning",
@@ -67,7 +67,7 @@
     "claim": 4,
     "fresh_diff": 0.13199999999999998,
     "fresh_low": -0.005084141927887753,
-    "seconds": 0.23
+    "seconds": 0.26
   },
   {
     "name": "quantum_kernel",
@@ -95,7 +95,7 @@
     "claim": 6,
     "fresh_diff": -0.03200000000000003,
     "fresh_low": -0.03664299518516593,
-    "seconds": 0.17
+    "seconds": 0.22
   },
   {
     "name": "evolution_search",
@@ -109,7 +109,7 @@
     "claim": 7,
     "fresh_diff": -10.260754846529277,
     "fresh_low": -12.440726359987078,
-    "seconds": 0.28
+    "seconds": 0.43
   },
   {
     "name": "causal_intervention",
@@ -123,7 +123,7 @@
     "claim": 8,
     "fresh_diff": 0.0,
     "fresh_low": 0.0,
-    "seconds": 0.28
+    "seconds": 0.39
   },
   {
     "name": "transfer_few_examples",
@@ -137,7 +137,7 @@
     "claim": 9,
     "fresh_diff": 0.02475000000000001,
     "fresh_low": 0.010550624935198006,
-    "seconds": 0.17
+    "seconds": 0.21
   },
   {
     "name": "meta_learning_reptile",
@@ -151,7 +151,7 @@
     "claim": 10,
     "fresh_diff": -0.017956280443830536,
     "fresh_low": -0.03310324079593233,
-    "seconds": 0.33
+    "seconds": 0.42
   },
   {
     "name": "changed_world_3pct",
@@ -165,7 +165,7 @@
     "claim": 11,
     "fresh_diff": 0.6,
     "fresh_low": -1.6024968481965622,
-    "seconds": 42.63
+    "seconds": 37.32
   },
   {
     "name": "changed_world_10pct",
@@ -179,7 +179,7 @@
     "claim": 12,
     "fresh_diff": -2.1,
     "fresh_low": -6.285724596203524,
-    "seconds": 41.32
+    "seconds": 33.36
   },
   {
     "name": "changed_world_new_maze",
@@ -193,7 +193,7 @@
     "claim": 13,
     "fresh_diff": -18.7,
     "fresh_low": -27.79546060200535,
-    "seconds": 45.11
+    "seconds": 39.71
   },
   {
     "name": "retry_blocked_paths",
@@ -207,7 +207,7 @@
     "claim": 14,
     "fresh_diff": 1.9,
     "fresh_low": -2.7501899775000695,
-    "seconds": 53.29
+    "seconds": 44.91
   },
   {
     "name": "neuroevolution",
@@ -221,7 +221,7 @@
     "claim": 15,
     "fresh_diff": -0.03099999999999999,
     "fresh_low": -0.052893725694579105,
-    "seconds": 2.14
+    "seconds": 1.7
   },
   {
     "name": "ensemble_uncertainty",
@@ -235,7 +235,7 @@
     "claim": 16,
     "fresh_diff": 0.0005714285714285505,
     "fresh_low": -0.005530855358207535,
-    "seconds": 0.92
+    "seconds": 0.83
   },
   {
     "name": "variational_quantum",
@@ -249,7 +249,7 @@
     "claim": 17,
     "fresh_diff": -0.13899999999999998,
     "fresh_low": -0.1586164581558177,
-    "seconds": 23.48
+    "seconds": 23.05
   },
   {
     "name": "theorem_proving_dpll",
@@ -263,7 +263,7 @@
     "claim": 18,
     "fresh_diff": 475.48249999999996,
     "fresh_low": 435.88119271207177,
-    "seconds": 1.19
+    "seconds": 1.38
   },
   {
     "name": "robot_arm_local_model",
@@ -277,7 +277,7 @@
     "claim": 19,
     "fresh_diff": -0.001103033662618823,
     "fresh_low": -0.002250366524377132,
-    "seconds": 0.14
+    "seconds": 0.17
   },
   {
     "name": "error_correction_code",
@@ -305,7 +305,7 @@
     "claim": 21,
     "fresh_diff": -0.34900000000000003,
     "fresh_low": -0.42389529867931075,
-    "seconds": 0.91
+    "seconds": 1.22
   },
   {
     "name": "genetic_programming",
@@ -319,7 +319,7 @@
     "claim": 22,
     "fresh_diff": -0.6182983197262226,
     "fresh_low": -1.8500967319270554,
-    "seconds": 4.99
+    "seconds": 5.82
   },
   {
     "name": "counterfactual",
@@ -334,5 +334,187 @@
     "fresh_diff": 0.9941972741231633,
     "fresh_low": 0.9641151172948625,
     "seconds": 0.02
+  },
+  {
+    "name": "consolidation",
+    "method": -0.02951407796800039,
+    "baseline": -0.030338525379205228,
+    "diff": 0.0008244474112048435,
+    "low": 0.0004549842564324518,
+    "high": 0.0011939105659772352,
+    "seeds": 20,
+    "verdict": "accepted",
+    "claim": 24,
+    "fresh_diff": 0.0008399004248494078,
+    "fresh_low": 0.0004567906213625592,
+    "seconds": 0.19
+  },
+  {
+    "name": "perception",
+    "method": 0.9145000000000001,
+    "baseline": 0.58675,
+    "diff": 0.32775,
+    "low": 0.30247300843320624,
+    "high": 0.35302699156679374,
+    "seeds": 20,
+    "verdict": "accepted",
+    "claim": 25,
+    "fresh_diff": 0.32225000000000004,
+    "fresh_low": 0.2929099120896202,
+    "seconds": 1.73
+  },
+  {
+    "name": "representation",
+    "method": 0.9205,
+    "baseline": 0.9305999999999999,
+    "diff": -0.010099999999999998,
+    "low": -0.02340322945736345,
+    "high": 0.0032032294573634563,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 26,
+    "fresh_diff": -0.005649999999999994,
+    "fresh_low": -0.021945485201586706,
+    "seconds": 0.08
+  },
+  {
+    "name": "metacognition",
+    "method": 0.7285801259487602,
+    "baseline": 0.6422521756855855,
+    "diff": 0.08632795026317472,
+    "low": 0.04598873888508479,
+    "high": 0.12666716164126465,
+    "seeds": 20,
+    "verdict": "accepted",
+    "claim": 27,
+    "fresh_diff": 0.09222810258830041,
+    "fresh_low": 0.05361473190024825,
+    "seconds": 0.18
+  },
+  {
+    "name": "goal_management",
+    "method": 35.34447248961312,
+    "baseline": 34.8641428156958,
+    "diff": 0.48032967391732606,
+    "low": -0.010139515283891731,
+    "high": 0.9707988631185438,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 28,
+    "fresh_diff": 0.7495955277914221,
+    "fresh_low": -0.01585029346782263,
+    "seconds": 0.06
+  },
+  {
+    "name": "online",
+    "method": 0.9314500000000002,
+    "baseline": 0.9529000000000002,
+    "diff": -0.02144999999999992,
+    "low": -0.024376558592644905,
+    "high": -0.018523441407354936,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 29,
+    "fresh_diff": -0.021749999999999926,
+    "fresh_low": -0.02425366988205096,
+    "seconds": 5.96
+  },
+  {
+    "name": "self_supervised",
+    "method": 0.9277499999999999,
+    "baseline": 0.9309499999999999,
+    "diff": -0.003199999999999997,
+    "low": -0.006651196034786531,
+    "high": 0.0002511960347865369,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 30,
+    "fresh_diff": -0.005449999999999999,
+    "fresh_low": -0.009904116338774964,
+    "seconds": 0.13
+  },
+  {
+    "name": "reinforcement",
+    "method": 61.4,
+    "baseline": 148.15,
+    "diff": -86.75,
+    "low": -93.23114467508186,
+    "high": -80.26885532491814,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 31,
+    "fresh_diff": -85.15,
+    "fresh_low": -92.10045031993384,
+    "seconds": 3.11
+  },
+  {
+    "name": "curriculum",
+    "method": 0.9332750000000001,
+    "baseline": 0.9406000000000001,
+    "diff": -0.007324999999999998,
+    "low": -0.013315686340662807,
+    "high": -0.0013343136593371892,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 32,
+    "fresh_diff": -0.007974999999999993,
+    "fresh_low": -0.016474933078240807,
+    "seconds": 0.09
+  },
+  {
+    "name": "quantum_generative",
+    "method": -0.21944079403075528,
+    "baseline": -0.08757586273372617,
+    "diff": -0.13186493129702911,
+    "low": -0.2228951513779443,
+    "high": -0.04083471121611393,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 33,
+    "fresh_diff": -0.08626073143707016,
+    "fresh_low": -0.13848594416432447,
+    "seconds": 4.81
+  },
+  {
+    "name": "quantum_optimisation",
+    "method": 10.45,
+    "baseline": 10.4,
+    "diff": 0.05,
+    "low": -0.13441168582392232,
+    "high": 0.23441168582392236,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 34,
+    "fresh_diff": 0.05,
+    "fresh_low": -0.054649999999999976,
+    "seconds": 0.32
+  },
+  {
+    "name": "quantum_reinforcement",
+    "method": 0.8712499999999999,
+    "baseline": 0.8942499999999999,
+    "diff": -0.023,
+    "low": -0.029995459994844775,
+    "high": -0.016004540005155225,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 35,
+    "fresh_diff": -0.020124999999999955,
+    "fresh_low": -0.025987108673604646,
+    "seconds": 0.11
+  },
+  {
+    "name": "causal_discovery",
+    "method": 0.8850833333333332,
+    "baseline": 0.9289166666666665,
+    "diff": -0.043833333333333335,
+    "low": -0.05212346207363054,
+    "high": -0.03554320459303613,
+    "seeds": 20,
+    "verdict": "rejected",
+    "claim": 36,
+    "fresh_diff": -0.04366666666666667,
+    "fresh_low": -0.052715832092467475,
+    "seconds": 0.65
   }
 ]

@@ -9,6 +9,7 @@ from aetherion.improve import improve
 from aetherion.more import MORE
 from aetherion.system import run
 from aetherion.labs import LABS, proves
+from aetherion.rest import REST
 from aetherion.researcher import propose, research
 from aetherion.run import evaluate, replicate
 
@@ -172,3 +173,8 @@ def test_research_loop_resumes_and_needs_no_model(tmp_path):
 def test_model_choice_is_checked():
     assert propose(["a", "b"], ask=lambda p: " b ") == "b"
     assert propose(["a", "b"], ask=lambda p: "delete everything") == "a"
+
+
+@pytest.mark.parametrize("name", list(REST))
+def test_rest_are_reproducible(name):
+    assert REST[name](4) == REST[name](4)

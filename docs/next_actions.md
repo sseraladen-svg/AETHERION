@@ -1,4 +1,4 @@
 # Next actions
-1. Items marked "Not done" in coverage.md.
-2. Use the adopted maze setting (optimism) as the agent's default; it beats the current method.
-3. Harder tasks where the baselines cannot solve the problem outright.
+1. Independent review of rest.py (not reviewed yet).
+2. Make the adopted maze setting (optimism) the agent's default.
+3. Harder problems, and joining the parts that passed (hidden cause, transfer, consolidation).
