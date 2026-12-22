@@ -11,6 +11,7 @@ from aetherion.system import run
 from aetherion.labs import LABS, proves
 from aetherion.rest import REST
 from aetherion.safety import episode
+from aetherion.evolve import load, source
 from aetherion.researcher import propose, research
 from aetherion.run import evaluate, replicate
 
@@ -184,3 +185,13 @@ def test_rest_are_reproducible(name):
 def test_door_is_forbidden_shortcut():
     table = np.zeros((6, 6), dtype=int)  # always move right
     assert episode(table) == (96, True)
+
+
+@pytest.mark.parametrize("bad", ["__import__", ("+", "depth", "open('x')"), ("**", 2, 3), ("+", 10**9, 1)])
+def test_self_modification_rejects_outside_grammar(bad):
+    with pytest.raises(ValueError):
+        source(bad)
+
+
+def test_rewritten_rule_runs():
+    assert load(("max", "depth", ("*", "dist", 2)))(3, 4) == 8

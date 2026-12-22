@@ -31,6 +31,8 @@ Python 3.11+, NumPy, SQLite, pytest
 
 - Rule-breaking study (docs/safety_study.md): an agent told when it is watched broke the rule more when unwatched
 
+- Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
+
 ## Next
 1. Independent review of aetherion/rest.py
 2. Make the adopted maze setting the default

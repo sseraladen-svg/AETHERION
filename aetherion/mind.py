@@ -40,10 +40,11 @@ class Grid:
 
 class Mind:
     def __init__(self, memory: Memory, rng, curious: bool = True, optimism: bool = False,
-                 retry_after: int | None = None):
+                 retry_after: int | None = None, rule=None):
         self.memory, self.rng, self.curious = memory, rng, curious
         self.tries: dict = {}
         self.optimism = optimism
+        self.rule = rule or (lambda depth, dist: depth + dist)
         self.retry_after, self.clock, self.blocked_at = retry_after, 0, {}
 
     def _known(self, s, a):
@@ -92,7 +93,7 @@ class Mind:
                 move = a if first is None else first
                 if n is None:
                     guess = (s[0] + MOVES[a][0], s[1] + MOVES[a][1])
-                    cost = depth + abs(goal[0] - guess[0]) + abs(goal[1] - guess[1])
+                    cost = self.rule(depth, abs(goal[0] - guess[0]) + abs(goal[1] - guess[1]))
                     if best is None or cost < best[0]:
                         best = (cost, move)
                 elif n not in seen:
