@@ -1,5 +1,35 @@
 [
   {
+    "name": "five_task_replay",
+    "method": 0.9305666666666669,
+    "baseline": 0.8163333333333334,
+    "diff": 0.11423333333333337,
+    "low": 0.09662508822373464,
+    "high": 0.1318415784429321,
+    "seeds": 20,
+    "verdict": "accepted"
+  },
+  {
+    "name": "curious_maze",
+    "method": 42.55,
+    "baseline": 23.35,
+    "diff": 19.2,
+    "low": 11.95186165048678,
+    "high": 26.44813834951322,
+    "seeds": 20,
+    "verdict": "accepted"
+  },
+  {
+    "name": "hidden_cause",
+    "method": 0.9964999999999999,
+    "baseline": 0.7414999999999999,
+    "diff": 0.255,
+    "low": 0.2368740882987917,
+    "high": 0.2731259117012083,
+    "seeds": 20,
+    "verdict": "accepted"
+  },
+  {
     "name": "continual_replay",
     "method": 0.9394375,
     "baseline": 0.8408749999999999,

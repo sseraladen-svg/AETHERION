@@ -13,11 +13,12 @@ python -m aetherion.run
 
 ## Parts
 - `aetherion/core.py`: memory, safe calculator, planner, agent, message board
-- `aetherion/experiments.py`: six experiments, each with a baseline
+- `aetherion/experiments.py`: nine experiments, each with a baseline
+- `aetherion/mind.py`: one loop that acts, remembers, plans and explores in a maze
 - `aetherion/run.py`: runs 20 seeds and writes `docs/experiment_log.md`
 
 ## Limits
 - All experiments are toy problems. An "accepted" result holds only for that setup.
 - Quantum results come from a simulator.
-- The message board is in memory only; there are no autonomous research agents.
+- The message board saves to SQLite; there are no autonomous research agents.
 - No language model, robotics, neuromorphic hardware or dashboard yet.

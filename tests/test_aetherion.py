@@ -1,7 +1,9 @@
+import numpy as np
 import pytest
 
 from aetherion.core import Agent, Board, Memory, calculate, plan
 from aetherion.experiments import EXPERIMENTS
+from aetherion.mind import Grid, Mind
 from aetherion.run import evaluate
 
 
@@ -80,3 +82,25 @@ def test_board_rejects_bad_reviews():
     for claim_id, reviewer in ((claim, "b"), (-1, "c")):
         with pytest.raises(ValueError):
             board.review(claim_id, reviewer, True, "")
+
+
+def test_board_persists(tmp_path):
+    path = str(tmp_path / "board.db")
+    board = Board(path)
+    claim = board.post("a", "x", {"score": 1})
+    board.review(claim, "b", True, "ok")
+    board.db.close()
+    assert Board(path).status(claim) == "accepted"
+
+
+def test_mind_finds_goal_and_remembers():
+    grid = Grid(np.random.default_rng(0), size=6)
+    memory = Memory()
+    assert Mind(memory, np.random.default_rng(1)).live(grid, 600) > 0
+    assert memory.count("semantic") > 0
+
+
+def test_walls_block_movement():
+    grid = Grid(np.random.default_rng(0), size=4, wall_share=0)
+    grid.walls = {(0, 1)}
+    assert grid.step((0, 0), 0) == (0, 0)

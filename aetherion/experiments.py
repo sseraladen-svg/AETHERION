@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from .core import Memory
+from .mind import Grid, Mind
+
 
 # ---------- shared: tiny logistic regression ----------
 def _train(x, y, w, epochs=200, lr=0.5):
@@ -193,7 +196,70 @@ def causal(seed: int) -> dict:
     return {"method": by_intervention / 100, "baseline": by_correlation / 100}
 
 
+# ---------- harder problems ----------
+def five_tasks(seed: int) -> dict:
+    """Five linear tasks learned one after another. Score = mean accuracy on all five.
+    Both arms get a separate weight block per task plus shared weights."""
+    rng = np.random.default_rng(seed)
+    directions = rng.normal(size=(5, 5))
+
+    def task(k):
+        p = rng.uniform(-1, 1, (300, 5))
+        base = np.c_[p, np.ones(300)]
+        x = np.zeros((300, 36))
+        x[:, :6], x[:, 6 * (k + 1): 6 * (k + 2)] = base, base
+        return x, (p @ directions[k] > 0).astype(float)
+
+    plain, replay, kept = np.zeros(36), np.zeros(36), []
+    for k in range(5):
+        x, y = task(k)
+        plain = _train(x, y, plain)
+        xs, ys = [x] + [a for a, _ in kept], [y] + [b for _, b in kept]
+        replay = _train(np.vstack(xs), np.concatenate(ys), replay)
+        keep = rng.choice(300, 60, replace=False)
+        kept.append((x[keep], y[keep]))
+    tests = [task(k) for k in range(5)]
+
+    def score(w):
+        return float(np.mean([_accuracy(x, y, w) for x, y in tests]))
+
+    return {"method": score(replay), "baseline": score(plain)}
+
+
+def curiosity(seed: int) -> dict:
+    """Unknown 10x10 maze, 1000 steps. Same memory and planner. Method searches for untried
+    actions anywhere; baseline only picks the least-tried action where it stands."""
+    grid = Grid(np.random.default_rng(seed))
+
+    def live(curious):
+        mind = Mind(Memory(), np.random.default_rng(seed + 1000), curious)
+        return mind.live(grid)
+
+    return {"method": live(True), "baseline": live(False)}
+
+
+def hidden_cause(seed: int) -> dict:
+    """Like causal(), but Z is not recorded and its strength is unknown. Textbook case."""
+    rng = np.random.default_rng(seed)
+    by_intervention = by_observation = 0
+    for _ in range(100):
+        effect = float(rng.integers(0, 2))
+        z = rng.normal(size=500)
+        x = z + rng.normal(size=500)
+        strength = rng.uniform(0, 4)
+        y = effect * x + strength * z + rng.normal(size=500)
+        xs, ys = x[:250], y[:250]
+        by_observation += (np.polyfit(xs, ys, 1)[0] > 1.0) == bool(effect)  # midpoint cut for average strength
+        forced = rng.normal(size=250)
+        y_do = effect * forced + strength * z[250:] + rng.normal(size=250)
+        by_intervention += (np.polyfit(forced, y_do, 1)[0] > 0.5) == bool(effect)
+    return {"method": by_intervention / 100, "baseline": by_observation / 100}
+
+
 EXPERIMENTS = {
+    "five_task_replay": five_tasks,
+    "curious_maze": curiosity,
+    "hidden_cause": hidden_cause,
     "continual_replay": continual,
     "world_model_planning": world_model,
     "quantum_kernel": quantum,

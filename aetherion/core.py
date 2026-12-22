@@ -20,6 +20,7 @@ class Memory:
             "CREATE TABLE IF NOT EXISTS memory("
             "id INTEGER PRIMARY KEY, kind TEXT, key TEXT, value TEXT)"
         )
+        self.db.execute("CREATE INDEX IF NOT EXISTS memory_key ON memory(kind, key)")
         self.working: deque = deque(maxlen=working_size)
 
     def add(self, kind: str, key: str, value) -> None:
@@ -128,11 +129,21 @@ class Agent:
 class Board:
     """Shared message board. A claim is accepted only after another role reviews it."""
 
-    def __init__(self):
-        self.claims: list[dict] = []
+    def __init__(self, path: str = ":memory:"):
+        self.db = sqlite3.connect(path)
+        self.db.execute("CREATE TABLE IF NOT EXISTS claims(id INTEGER PRIMARY KEY, data TEXT)")
+        self.claims: list[dict] = [
+            json.loads(row[0]) for row in self.db.execute("SELECT data FROM claims ORDER BY id")
+        ]
+
+    def _save(self, claim_id: int) -> None:
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO claims VALUES(?,?)",
+                            (claim_id, json.dumps(self.claims[claim_id])))
 
     def post(self, author: str, claim: str, evidence: dict) -> int:
         self.claims.append({"author": author, "claim": claim, "evidence": evidence, "reviews": []})
+        self._save(len(self.claims) - 1)
         return len(self.claims) - 1
 
     def review(self, claim_id: int, reviewer: str, passed: bool, reason: str) -> None:
@@ -144,6 +155,7 @@ class Board:
         if reviewer == claim["author"]:
             raise ValueError("authors cannot review their own claim")
         claim["reviews"].append({"reviewer": reviewer, "passed": passed, "reason": reason})
+        self._save(claim_id)
 
     def status(self, claim_id: int) -> str:
         reviews = self.claims[claim_id]["reviews"]
