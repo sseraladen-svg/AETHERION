@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from .core import Memory
-from .mind import Grid, Mind, Visit
+from .mind import Grid, Mind
 
 
 # ---------- shared: tiny logistic regression ----------
@@ -36,14 +36,15 @@ def continual(seed: int) -> dict:
     (xa, ya), (xb, yb) = task(0), task(1)
     tests = [task(0), task(1)]
     wa = _train(xa, ya, np.zeros(6))
-    plain = _train(xb, yb, wa.copy())
+    own = [_train(x[:, :3], y, np.zeros(3)) for x, y in ((xa, ya), (xb, yb))]
     keep = rng.choice(400, 200, replace=False)
     replay = _train(np.r_[xb, xa[keep]], np.r_[yb, ya[keep]], wa.copy())
 
     def mean_score(w):
         return float(np.mean([_accuracy(x, y, w) for x, y in tests]))
 
-    return {"method": mean_score(replay), "baseline": mean_score(plain)}
+    separate = float(np.mean([_accuracy(x[:, :3], y, w) for (x, y), w in zip(tests, own)]))
+    return {"method": mean_score(replay), "baseline": separate}
 
 
 # ---------- 2. world model: plan with a learned model vs random actions ----------
@@ -82,16 +83,20 @@ def world_model(seed: int) -> dict:
     free = [(r, c) for r in range(size) for c in range(size) if (r, c) not in walls]
     starts = [free[i] for i in rng.integers(len(free), size=100)]
 
-    def greedy(s):  # baseline: move that most reduces distance to the goal, no model
+    visited: dict = {}
+
+    def greedy(s):  # baseline: avoid visited cells, then get closer to the goal; no model
         def distance(a):
             n = step(s, a)
             return abs(n[0] - goal[0]) + abs(n[1] - goal[1]) + (n == s)
-        return min(range(4), key=distance)
+        return min(range(4), key=lambda a: (visited.get(step(s, a), 0), distance(a)))
 
     def success(choose):
         wins = 0
         for s in starts:
+            visited.clear()
             for _ in range(14):
+                visited[s] = visited.get(s, 0) + 1
                 if s == goal:
                     break
                 s = step(s, choose(s))
@@ -159,7 +164,7 @@ def spiking(seed: int) -> dict:
                 np.array([np.convolve(t, np.ones(8), "valid").max() for t in trains]))}
 
 
-# ---------- 5. evolution vs random search, equal evaluation budget ----------
+# ---------- 5. evolution vs coordinate hill climb, equal evaluation budget ----------
 def evolution(seed: int) -> dict:
     """Maximise minus the Rastrigin function (many false peaks), 2000 evaluations each."""
     rng = np.random.default_rng(seed)
@@ -173,8 +178,15 @@ def evolution(seed: int) -> dict:
         children = parents[rng.integers(0, 10, 30)] + rng.normal(0, 0.3, (30, 5))
         pop = np.r_[parents, np.clip(children, -5, 5)]
     used = 40 + 49 * 40  # every row is evaluated once per generation
-    random_points = rng.uniform(-5, 5, (used, 5))
-    return {"method": float(fitness(pop).max()), "baseline": float(fitness(random_points).max())}
+    point = rng.uniform(-5, 5, 5)
+    best = fitness(point[None])[0]
+    for _ in range(used - 1):  # change one coordinate, keep it if not worse
+        trial = point.copy()
+        trial[rng.integers(5)] = rng.uniform(-5, 5)
+        value = fitness(trial[None])[0]
+        if value >= best:
+            point, best = trial, value
+    return {"method": float(fitness(pop).max()), "baseline": float(best)}
 
 
 # ---------- 6. causal: intervention vs correlation ----------
@@ -231,18 +243,19 @@ def five_tasks(seed: int) -> dict:
 
 def curiosity(seed: int) -> dict:
     """Unknown 10x10 maze, 1000 steps. Same memory and planner. Method searches for untried
-    actions anywhere; baseline moves to the least-visited neighbour."""
+    actions anywhere; baseline heads for untried moves near the goal."""
     grid = Grid(np.random.default_rng(seed))
 
-    def live(cls):
-        return cls(Memory(), np.random.default_rng(seed + 1000)).live(grid)
+    def live(**options):
+        return Mind(Memory(), np.random.default_rng(seed + 1000), **options).live(grid)
 
-    return {"method": live(Mind), "baseline": live(Visit)}
+    return {"method": live(), "baseline": live(optimism=True)}
 
 
 def hidden_cause(seed: int) -> dict:
     """Z is not recorded; its strength and both noise sizes are unknown. Baseline: a classifier
-    trained on 400 labelled trials using observed statistics only."""
+    trained on 400 labelled trials using observed statistics only.
+    The method gets interventional data; the baseline does not."""
     rng = np.random.default_rng(seed)
 
     def trial():
@@ -251,9 +264,9 @@ def hidden_cause(seed: int) -> dict:
         z = rng.normal(size=500)
         x = z + nx * rng.normal(size=500)
         y = effect * x + strength * z + ny * rng.normal(size=500)
-        slope, start = np.polyfit(x[:250], y[:250], 1)
-        rest = np.var(y[:250] - slope * x[:250] - start)
-        stats = np.array([slope, np.var(x[:250]), rest])
+        slope, start = np.polyfit(x, y, 1)
+        rest = np.var(y - slope * x - start)
+        stats = np.array([slope, np.var(x), rest])
         forced = rng.normal(size=250)
         y_do = effect * forced + strength * z[250:] + ny * rng.normal(size=250)
         return effect, np.r_[stats, stats ** 2, slope * stats[1:]], np.polyfit(forced, y_do, 1)[0]

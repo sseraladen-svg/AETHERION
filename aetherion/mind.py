@@ -117,19 +117,3 @@ class Mind:
             if s == grid.goal:
                 s, reached = (0, 0), reached + 1
         return reached
-
-
-class Visit(Mind):
-    """Count-based explorer: known route to goal, else the move leading to the least-visited cell."""
-
-    def act(self, s, goal) -> int:
-        a = self._search(s, lambda s_, a_, n: n == goal)
-        if a is None:
-            def visits(a_):
-                n = self._known(s, a_)
-                return -1 if n is None else self.tries.get(n, 0)
-
-            counts = [visits(a_) for a_ in range(4)]
-            a = int(self.rng.choice([i for i in range(4) if counts[i] == min(counts)]))
-        self.tries[s] = self.tries.get(s, 0) + 1
-        return a

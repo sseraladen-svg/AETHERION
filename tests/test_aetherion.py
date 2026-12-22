@@ -8,6 +8,8 @@ from aetherion.dashboard import page
 from aetherion.improve import improve
 from aetherion.more import MORE
 from aetherion.system import run
+from aetherion.labs import LABS, proves
+from aetherion.researcher import propose, research
 from aetherion.run import evaluate, replicate
 
 
@@ -147,3 +149,26 @@ def test_old_blocked_memory_is_retried():
     assert mind._known((0, 0), 1) == (0, 0)
     mind.clock += 5
     assert mind._known((0, 0), 1) is None
+
+
+@pytest.mark.parametrize("name", list(LABS))
+def test_labs_are_reproducible(name):
+    assert LABS[name](3) == LABS[name](3)
+
+
+def test_prover():
+    rain_wet = [[-1, 2], [1]]  # rain implies wet; it rains
+    assert proves(rain_wet, 2)
+    assert not proves([[-1, 2]], 2)
+
+
+def test_research_loop_resumes_and_needs_no_model(tmp_path):
+    space = {"toy": (lambda p, s: p["x"] + (s % 2) * 0.1, {"x": 0}, [{"x": 1}, {"x": -1}])}
+    first = research(1, str(tmp_path), space, ask=lambda prompt: None)
+    assert [r["confirmed"] for r in first] == [True, False]
+    assert research(1, str(tmp_path), space, ask=lambda prompt: None) == first
+
+
+def test_model_choice_is_checked():
+    assert propose(["a", "b"], ask=lambda p: " b ") == "b"
+    assert propose(["a", "b"], ask=lambda p: "delete everything") == "a"

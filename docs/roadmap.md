@@ -4,4 +4,4 @@ spiking and evolution experiments, causal tests, dashboard, parameter self-impro
 Partly: integration (one joined run), agent collaboration (message board only).
 Blocked: automated literature research and research agents (need a language model API key),
 quantum hardware, neuromorphic hardware, GPU training.
-Not started: robotics, theorem proving.
+Small stand-ins: robotics (simulated arm), theorem proving (propositional). See coverage.md.

@@ -4,7 +4,7 @@ Same contract as experiments.py: f(seed) -> {"method": score, "baseline": score}
 """
 from __future__ import annotations
 
-from collections import deque
+from functools import partial
 
 import numpy as np
 
@@ -14,7 +14,7 @@ from .mind import Grid, Mind
 
 
 def transfer(seed: int) -> dict:
-    """Related source task (2000 examples), target task with 15. Start from source weights or zero."""
+    """Related source task (2000 examples), target task with 15. Fine-tune the source weights, or use them unchanged."""
     rng = np.random.default_rng(seed)
     source = rng.normal(size=10)
     target = source + 0.4 * rng.normal(size=10)
@@ -27,7 +27,7 @@ def transfer(seed: int) -> dict:
     x, y = data(target, 15)
     test_x, test_y = data(target, 1000)
     return {"method": _accuracy(test_x, test_y, _train(x, y, pretrained.copy(), epochs=30)),
-            "baseline": _accuracy(test_x, test_y, _train(x, y, np.zeros(10), epochs=200))}
+            "baseline": _accuracy(test_x, test_y, pretrained)}
 
 
 def meta_learning(seed: int) -> dict:
@@ -68,7 +68,8 @@ def meta_learning(seed: int) -> dict:
 
 
 def changing_world(seed: int, share: float | None = 0.03, retry: bool = False) -> dict:
-    """A share of cells flips (None = a whole new maze). Keep the old map, or wipe it."""
+    """A share of cells flips (None = a whole new maze). Keep the old map, or wipe it and explore
+    toward the goal."""
     first = Grid(np.random.default_rng(seed))
     second = Grid(np.random.default_rng(seed + 7000))
     if share is not None:
@@ -84,7 +85,7 @@ def changing_world(seed: int, share: float | None = 0.03, retry: bool = False) -
         mind = Mind(Memory(), np.random.default_rng(seed + 1000))
         mind.live(first)
         if not keep:
-            mind = Mind(Memory(), np.random.default_rng(seed + 1000))
+            mind = Mind(Memory(), np.random.default_rng(seed + 1000), optimism=True)
         return mind.live(second)
 
     if not retry:
@@ -207,9 +208,9 @@ MORE = {
     "transfer_few_examples": transfer,
     "meta_learning_reptile": meta_learning,
     "changed_world_3pct": changing_world,
-    "changed_world_10pct": lambda seed: changing_world(seed, 0.10),
-    "changed_world_new_maze": lambda seed: changing_world(seed, None),
-    "retry_blocked_paths": lambda seed: changing_world(seed, 0.10, retry=True),
+    "changed_world_10pct": partial(changing_world, share=0.10),
+    "changed_world_new_maze": partial(changing_world, share=None),
+    "retry_blocked_paths": partial(changing_world, share=0.10, retry=True),
     "neuroevolution": neuroevolution,
     "ensemble_uncertainty": uncertainty,
     "variational_quantum": variational_quantum,

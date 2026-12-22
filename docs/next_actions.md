@@ -1,4 +1,4 @@
 # Next actions
-1. Independent check of the baselines changed after the second review, and of the newest code.
-2. Theorem proving and robotics experiments (not started).
-3. Research agents, once an API key is set as an environment variable.
+1. Items marked "Not done" in coverage.md.
+2. Use the adopted maze setting (optimism) as the agent's default; it beats the current method.
+3. Harder tasks where the baselines cannot solve the problem outright.

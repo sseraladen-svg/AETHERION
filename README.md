@@ -10,6 +10,8 @@ pip install -e ".[dev]"
 python -m pytest -q
 python -m aetherion.run
 python -m aetherion.improve
+python -m aetherion.system
+python -m aetherion.researcher 10
 python -m aetherion.dashboard
 ```
 
@@ -20,8 +22,11 @@ python -m aetherion.dashboard
 - `aetherion/improve.py`, `dashboard.py`: parameter tuning and local dashboard
 - `aetherion/run.py`: runs 20 plus 20 fresh seeds and writes `docs/experiment_log.md`
 
+`labs.py`: stand-ins for robotics, theorem proving and more. `researcher.py`: research loop that needs
+no API key; uses a local Ollama model if one is running. Coverage: `docs/coverage.md`.
+
 ## Limits
 - All experiments are toy problems. An "accepted" result holds only for that setup.
 - Quantum results come from a simulator.
 - The message board saves to SQLite; there are no autonomous research agents.
-- No language model, robotics or neuromorphic hardware.
+- No real robot, quantum computer or neuromorphic hardware.
