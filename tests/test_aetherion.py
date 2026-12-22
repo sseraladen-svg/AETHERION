@@ -1,0 +1,82 @@
+import pytest
+
+from aetherion.core import Agent, Board, Memory, calculate, plan
+from aetherion.experiments import EXPERIMENTS
+from aetherion.run import evaluate
+
+
+def test_memory_persists_and_updates(tmp_path):
+    path = str(tmp_path / "m.db")
+    m = Memory(path)
+    m.add("semantic", "k", 1)
+    m.add("semantic", "k", 2)
+    m.db.close()
+    reopened = Memory(path)
+    assert reopened.recall("semantic", "k") == 2
+    assert reopened.count("semantic") == 1
+
+
+def test_working_memory_is_limited():
+    m = Memory(working_size=2)
+    for i in range(3):
+        m.add("working", str(i), i)
+    assert m.recall("working", "0") is None
+    assert m.recall("working", "2") == 2
+
+
+def test_unknown_memory_kind():
+    with pytest.raises(ValueError):
+        Memory().add("dream", "k", 1)
+
+
+@pytest.mark.parametrize("bad", ["__import__('os')", "open('x')", "2**999999999", "a+1"])
+def test_calculator_rejects_code(bad):
+    with pytest.raises(ValueError):
+        calculate(bad)
+
+
+def test_agent_learns_then_recalls():
+    agent = Agent(Memory())
+    assert agent.run("calc", "2+3*4") == {"ok": True, "result": 14, "source": "tool"}
+    assert agent.run("calc", "2+3*4")["source"] == "memory"
+    assert agent.run("calc", "1/0")["ok"] is False
+
+
+def test_planner():
+    actions = {"gather": ([], ["data"]), "train": (["data"], ["model"]),
+               "test": (["model"], ["result"])}
+    assert plan("result", actions, frozenset()) == ["gather", "train", "test"]
+    assert plan("moon", actions, frozenset()) is None
+
+
+def test_board_blocks_self_review():
+    board = Board()
+    claim = board.post("a", "x", {})
+    with pytest.raises(ValueError):
+        board.review(claim, "a", True, "")
+    assert board.status(claim) == "unreviewed"
+
+
+@pytest.mark.parametrize("name", list(EXPERIMENTS))
+def test_experiments_are_reproducible(name):
+    assert EXPERIMENTS[name](1) == EXPERIMENTS[name](1)
+
+
+def test_validator_rejects_no_gain():
+    result = evaluate("same", lambda s: {"method": 0.5, "baseline": 0.5}, Board())
+    assert result["verdict"] == "rejected"
+
+
+@pytest.mark.parametrize("bad", ["1e308*10", "1+", "1/0"])
+def test_calculator_rejects_bad_results(bad):
+    with pytest.raises(ValueError):
+        calculate(bad)
+
+
+def test_board_rejects_bad_reviews():
+    board = Board()
+    claim = board.post("a", "x", {})
+    board.review(claim, "b", True, "")
+    for claim_id, reviewer in ((claim, "b"), (-1, "c")):
+        with pytest.raises(ValueError):
+            board.review(claim_id, reviewer, True, "")

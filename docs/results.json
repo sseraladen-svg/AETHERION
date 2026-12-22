@@ -1,0 +1,62 @@
+[
+  {
+    "name": "continual_replay",
+    "method": 0.9394375,
+    "baseline": 0.8408749999999999,
+    "diff": 0.09856249999999998,
+    "low": 0.09237052247699866,
+    "high": 0.10475447752300131,
+    "seeds": 20,
+    "verdict": "accepted"
+  },
+  {
+    "name": "world_model_planning",
+    "method": 0.8404999999999999,
+    "baseline": 0.484,
+    "diff": 0.35649999999999993,
+    "low": 0.20459500914183745,
+    "high": 0.5084049908581624,
+    "seeds": 20,
+    "verdict": "accepted"
+  },
+  {
+    "name": "quantum_kernel",
+    "method": 0.9425000000000001,
+    "baseline": 0.9490000000000001,
+    "diff": -0.006499999999999983,
+    "low": -0.020356378836497137,
+    "high": 0.007356378836497169,
+    "seeds": 20,
+    "verdict": "rejected"
+  },
+  {
+    "name": "spiking_timing",
+    "method": 0.9710000000000001,
+    "baseline": 1.0,
+    "diff": -0.029000000000000026,
+    "low": -0.03524217270288415,
+    "high": -0.022757827297115906,
+    "seeds": 20,
+    "verdict": "rejected"
+  },
+  {
+    "name": "evolution_search",
+    "method": -13.50762123392153,
+    "baseline": -22.870609528178054,
+    "diff": 9.362988294256525,
+    "low": 6.413704777574101,
+    "high": 12.312271810938949,
+    "seeds": 20,
+    "verdict": "accepted"
+  },
+  {
+    "name": "causal_intervention",
+    "method": 1.0,
+    "baseline": 1.0,
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "seeds": 20,
+    "verdict": "rejected"
+  }
+]
