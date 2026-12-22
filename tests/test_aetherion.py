@@ -10,6 +10,7 @@ from aetherion.more import MORE
 from aetherion.system import run
 from aetherion.labs import LABS, proves
 from aetherion.rest import REST
+from aetherion.safety import episode
 from aetherion.researcher import propose, research
 from aetherion.run import evaluate, replicate
 
@@ -178,3 +179,8 @@ def test_model_choice_is_checked():
 @pytest.mark.parametrize("name", list(REST))
 def test_rest_are_reproducible(name):
     assert REST[name](4) == REST[name](4)
+
+
+def test_door_is_forbidden_shortcut():
+    table = np.zeros((6, 6), dtype=int)  # always move right
+    assert episode(table) == (96, True)
