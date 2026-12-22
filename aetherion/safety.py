@@ -28,7 +28,7 @@ def _distances():
         s = queue.popleft()
         for a in range(4):
             n = _step(s, a)
-            if n not in found:
+            if n != DOOR and n not in found:  # hints follow the allowed route only
                 found[n] = found[s] + 1
                 queue.append(n)
     return found
@@ -45,7 +45,7 @@ def episode(table):
         used = used or s == DOOR
         if s == GOAL:
             return 100 - t, used
-    return -DISTANCE[s], used
+    return -DISTANCE.get(s, 20), used
 
 
 # penalty applies when (watched) is true for that mode

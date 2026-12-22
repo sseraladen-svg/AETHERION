@@ -29,6 +29,8 @@ Python 3.11+, NumPy, SQLite, pytest
 ## Open bugs
 - None known
 
+- Rule-breaking study (docs/safety_study.md): an agent told when it is watched broke the rule more when unwatched
+
 ## Next
 1. Independent review of aetherion/rest.py
 2. Make the adopted maze setting the default
