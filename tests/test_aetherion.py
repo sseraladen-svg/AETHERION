@@ -12,6 +12,7 @@ from aetherion.labs import LABS, proves
 from aetherion.rest import REST
 from aetherion.safety import episode
 from aetherion.evolve import load, source
+from aetherion.coder import BASE, TASKS, base_functions, define, examples, solve_all
 from aetherion.world import TRAIN_KINDS, UNSEEN_KIND, World
 from aetherion.researcher import propose, research
 from aetherion.run import evaluate, replicate
@@ -216,3 +217,19 @@ def test_door_needs_key():
     left = (world.door[0], world.door[1] - 1)
     assert world._move(left, 0, False) == left
     assert world._move(left, 0, True) == world.door
+
+
+def test_coder_reuse_saves_attempts_and_code_runs():
+    with_library, code = solve_all(True)
+    without, _ = solve_all(False)
+    assert sum(r["tried"] for r in with_library) < sum(r["tried"] for r in without)
+    space = {}
+    for text in [define(n, b) for n, b in BASE.items()] + code:
+        exec(text, space)
+    assert space["learned_1"]([1, 2]) == [3, 5]
+
+
+def test_coder_tasks_are_not_trivial():
+    functions, rng = base_functions(), np.random.default_rng(0)
+    for steps in TASKS:
+        assert any(out for _, out in examples(steps, functions, rng, 50)), steps

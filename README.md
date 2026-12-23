@@ -17,6 +17,11 @@ One neural network that learns by trial and error. No movement rules are written
 
 Details: `docs/brain_results.md`. Code: `aetherion/brain.py`, `aetherion/world.py`.
 
+## Writing its own code
+`python -m aetherion.coder` searches for small list programs that fit examples, checks them on new
+inputs, and reuses them as building blocks. The result is in `aetherion/written.py`, the comparison in
+`docs/coder.md`. It combines fixed operations; it does not understand the task.
+
 ## Next milestones
 1. Hide part of the world, so the brain must remember.
 2. Plan ahead using its learned prediction of the world.

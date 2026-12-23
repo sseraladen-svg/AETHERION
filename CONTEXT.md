@@ -16,6 +16,7 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Code writer (aetherion/coder.py): reuse needs fewer attempts, does not solve more tasks
 - Learned brain (aetherion/brain.py): 99-100% on unused 6x6 worlds, one kind never trained
 - 37 experiments, research loop, dashboard, joined run, coverage checklist
 - rest.py is not yet independently reviewed
