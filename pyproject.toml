@@ -6,6 +6,7 @@ dependencies = ["numpy"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+brain = ["torch"]
 
 [build-system]
 requires = ["setuptools>=68"]

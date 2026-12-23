@@ -1,13 +1,35 @@
 # AETHERION
 
-A small platform for testing AI ideas against baselines. It is not AGI.
+**Goal: build artificial general intelligence (AGI).**
+
+**Where it stands:** an early first step. It is not AGI yet. It has a learned brain that solves small
+grid worlds, plus a set of small research experiments.
+
+## The brain
+One neural network that learns by trial and error. No movement rules are written for it.
+
+| World (500 unused layouts each) | Brain | Hand-written agent | Random |
+|---|---|---|---|
+| maze | 99.6% | 99.8% | 34.8% |
+| key and door | 99.8% | 98.0% | 2.8% |
+| moving goal | 99.2% | 100.0% | 41.4% |
+| key, door and moving goal (never trained) | 100.0% | 97.8% | 3.4% |
+
+Details: `docs/brain_results.md`. Code: `aetherion/brain.py`, `aetherion/world.py`.
+
+## Next milestones
+1. Hide part of the world, so the brain must remember.
+2. Plan ahead using its learned prediction of the world.
+3. Learn a new kind of world faster because of earlier ones.
 
 ## Run (PowerShell)
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install -e ".[dev,brain]"
 python -m pytest -q
+python -m aetherion.brain test
+python -m aetherion.brain train 30
 python -m aetherion.run
 python -m aetherion.improve
 python -m aetherion.system
@@ -25,7 +47,11 @@ python -m aetherion.dashboard
 `labs.py`: stand-ins for robotics, theorem proving and more. `researcher.py`: research loop that needs
 no API key; uses a local Ollama model if one is running. Coverage: `docs/coverage.md`.
 
-## Limits
+## Limits of the brain
+- 6x6 worlds, and it sees the whole world at once.
+- It has no memory between steps or worlds, and does not plan with its world model.
+
+## Limits of the other parts
 - All experiments are toy problems. An "accepted" result holds only for that setup.
 - Quantum results come from a simulator.
 - The message board saves to SQLite; there are no autonomous research agents.

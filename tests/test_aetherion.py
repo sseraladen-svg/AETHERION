@@ -12,6 +12,7 @@ from aetherion.labs import LABS, proves
 from aetherion.rest import REST
 from aetherion.safety import episode
 from aetherion.evolve import load, source
+from aetherion.world import TRAIN_KINDS, UNSEEN_KIND, World
 from aetherion.researcher import propose, research
 from aetherion.run import evaluate, replicate
 
@@ -195,3 +196,23 @@ def test_self_modification_rejects_outside_grammar(bad):
 
 def test_rewritten_rule_runs():
     assert load(("max", "depth", ("*", "dist", 2)))(3, 4) == 8
+
+
+@pytest.mark.parametrize("kind", [*TRAIN_KINDS, UNSEEN_KIND])
+def test_worlds_are_solvable(kind):
+    rng = np.random.default_rng(0)
+    solved = 0
+    for _ in range(30):
+        world = World(kind, rng)
+        done = ok = False
+        while not done:
+            _, done, ok = world.step(world.solve() or 0)
+        solved += ok
+    assert solved >= 27
+
+
+def test_door_needs_key():
+    world = World("keydoor", np.random.default_rng(1))
+    left = (world.door[0], world.door[1] - 1)
+    assert world._move(left, 0, False) == left
+    assert world._move(left, 0, True) == world.door

@@ -2,10 +2,10 @@
 Updated: 2026-12-22
 
 ## Goal
-A platform that tests increasingly general AI abilities with measured experiments. AGI is not guaranteed.
+Build AGI with one learned brain. Current state is an early step, not AGI.
 
 ## Stack
-Python 3.11+, NumPy, SQLite, pytest
+Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 
 ## Key files
 - aetherion/core.py: memory, tools, planner, agent, message board
@@ -16,6 +16,7 @@ Python 3.11+, NumPy, SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Learned brain (aetherion/brain.py): 99-100% on unused 6x6 worlds, one kind never trained
 - 37 experiments, research loop, dashboard, joined run, coverage checklist
 - rest.py is not yet independently reviewed
 
@@ -34,5 +35,6 @@ Python 3.11+, NumPy, SQLite, pytest
 - Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
 
 ## Next
-1. Independent review of aetherion/rest.py
-2. Make the adopted maze setting the default
+1. Partial view of the world, and a brain with memory
+2. Planning with the learned world model
+3. Measure faster learning of new world kinds
