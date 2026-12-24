@@ -16,6 +16,7 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Web console in interface/ (runs the brains, shows data flow)
 - Partial-view brain with memory: memory helps only under tight step limits
 - Code writer (aetherion/coder.py): reuse needs fewer attempts, does not solve more tasks
 - Learned brain (aetherion/brain.py): 99-100% on unused 6x6 worlds, one kind never trained
@@ -38,5 +39,5 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 
 ## Next
 1. Larger partial-view worlds where memory is required; repeat with several training seeds
-2. Planning with the learned world model
+2. Fix the world model (6% right for moves not taken), then plan with it
 3. Measure faster learning of new world kinds

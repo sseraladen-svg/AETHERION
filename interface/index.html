@@ -1,0 +1,256 @@
+<title>AETHERION console</title>
+<meta name="claude:search" content="A lab console for the AETHERION project. Draw small grid worlds, watch trained neural networks solve them step by step, follow the data flow, browse experiment results and ask Claude about them.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&family=JetBrains+Mono&display=swap">
+<style>
+/* layout: header with tabs, then one view at a time; Lab is world | data flow */
+:root{--bg:#f3f6f7;--card:#fff;--fg:#13242b;--mute:#5b6f78;--line:#d5dfe3;--accent:#0b7285;--goal:#b7791f;--bad:#b23a48;--ok:#2b8a3e;--wall:#334e58;
+ --h:'Space Grotesk',sans-serif;--b:'Inter',system-ui,sans-serif;--m:'JetBrains Mono',monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#152329;--fg:#e2edf0;--mute:#8ea4ad;--line:#27393f;--accent:#3bc9db;--goal:#f0b35a;--bad:#ff8791;--ok:#69db7c;--wall:#8ea4ad;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171b;--card:#152329;--fg:#e2edf0;--mute:#8ea4ad;--line:#27393f;--accent:#3bc9db;--goal:#f0b35a;--bad:#ff8791;--ok:#69db7c;--wall:#8ea4ad;color-scheme:dark}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--b);padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--h);margin:0} h1{font-size:22px} h2{font-size:16px;margin-bottom:8px} h3{font-size:13px;margin:10px 0 4px}
+main{max-width:1100px;margin:0 auto}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer} button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px 0;max-width:340px}
+.cell{aspect-ratio:1;border:1px solid var(--line);border-radius:4px;background:var(--bg);display:grid;place-items:center;font:600 15px var(--h);padding:0}
+.cell.wall{background:var(--wall)} .cell.goal{background:var(--goal);color:var(--bg)} .cell.door{border:3px solid var(--goal)}
+.cell.agent{background:var(--accent);color:var(--bg)} .cell.hidden{opacity:.3}
+.minis{display:flex;flex-wrap:wrap;gap:8px}.mini{font:11px var(--m);color:var(--mute);text-align:center}
+.mini div{display:grid;gap:1px;margin-bottom:2px}.mini i{width:9px;height:9px;background:var(--line);display:block}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 48px;gap:6px;align-items:center;font:12px var(--m)}
+.bar span{height:10px;background:var(--accent);display:block;border-radius:3px}
+canvas{max-width:100%;border:1px solid var(--line)}
+.mono{font:12px var(--m);color:var(--mute)}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+.accepted{color:var(--ok)} .rejected,.error{color:var(--bad)}
+svg text{fill:var(--fg);font:12px var(--b)} svg .node{cursor:pointer} svg rect{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
+svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mute);stroke-width:1.5}
+#log{display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:55vh;overflow:auto}
+.msg{white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.msg.you{align-self:flex-end;border-color:var(--accent)}
+</style>
+<main>
+<h1>AETHERION console</h1>
+<div class="mono">Goal: build AGI. State today: small grid worlds. Not AGI yet.</div>
+<nav id="tabs"></nav>
+
+<section id="lab" class="cols">
+  <div class="card">
+    <h2>World</h2>
+    <div class="row">
+      <select id="which" aria-label="Brain"><option value="brain">Full-view brain</option><option value="memory">3x3 brain with memory</option><option value="no_memory">3x3 brain without memory</option></select>
+      <select id="kind" aria-label="World type"><option value="maze">Maze</option><option value="keydoor">Key and door</option><option value="moving">Moving goal</option><option value="keydoor_moving">Key, door, moving goal (never trained)</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="row"><button id="run">Run</button><button id="one">Step</button><button id="reset">Restart</button><button id="new">New world</button></div>
+    <div class="row" style="margin-top:6px"><span class="mono">Click a cell to draw:</span><select id="brush" aria-label="Drawing tool"><option value="wall">wall</option><option value="pos">agent</option><option value="goal">goal</option><option value="key">key</option><option value="door">door</option></select></div>
+    <p id="status" role="status"></p>
+    <div class="row"><button id="many">Test 100 new worlds of this type</button></div>
+    <p id="manyOut" class="mono"></p>
+  </div>
+  <div class="card">
+    <h2>Data flow for this step</h2>
+    <h3>1. What the brain receives</h3><div class="minis" id="obs"></div>
+    <h3>2. Inside the network</h3><div class="mono" id="layers"></div><canvas id="hidden" width="320" height="40"></canvas>
+    <h3>3. Chance of each move</h3><div id="probs"></div>
+    <h3>4. Value: how good things look</h3><div class="mono" id="value"></div>
+    <h3 id="predTitle">5. Where it predicts it will be next</h3><div class="minis" id="pred"></div><div class="mono" id="predNote">Known flaw: right 99% of the time for the move it prefers, 6% for other moves.</div>
+    <h3>Step log</h3><div class="mono" id="trace" style="max-height:120px;overflow:auto"></div>
+  </div>
+</section>
+
+<section id="map" hidden>
+  <div class="card"><h2>Whole system</h2><p class="mono">Solid boxes are part of a working path. Dashed boxes run on their own and are not connected to the brain. Select a box.</p>
+  <div class="scroll"><svg id="flow" width="860" height="420" viewBox="0 0 860 420" role="img" aria-label="System data flow"></svg></div>
+  <p id="info"></p></div>
+</section>
+
+<section id="results" hidden>
+  <div class="card"><h2>Brain tests (500 unused worlds each)</h2><div class="scroll"><table id="brains"></table></div></div>
+  <div class="card" style="margin-top:12px"><h2>Experiments</h2>
+  <p class="mono">"accepted" means the method beat its baseline on 20 seeds and again on 20 others. All are toy problems.</p>
+  <div class="row"><select id="filter" aria-label="Verdict"><option value="">all</option><option>accepted</option><option>rejected</option></select><span class="mono" id="count"></span></div>
+  <div class="scroll"><table id="exp"></table></div></div>
+</section>
+
+<section id="claude" hidden>
+  <div class="card"><h2>Ask Claude</h2>
+  <p class="mono">Claude is a separate assistant, not part of AETHERION. It can read this page's results, load worlds into the Lab and run the brains.</p>
+  <div id="log" aria-live="polite"></div>
+  <div class="row" style="margin-top:8px"><button data-q="Look at the current world and tell me whether the brain can solve it. Run it to check.">Check this world</button><button data-q="Design a hard key-and-door world, load it, run all three brains on it and report.">Challenge the brains</button><button data-q="What is the weakest part of this project and what should we build next?">What next?</button></div>
+  <form id="ask" class="row" style="margin-top:8px"><input id="q" style="flex:1;min-width:0" placeholder="Ask about the project" aria-label="Question"><button>Send</button><button type="button" id="stop" hidden>Stop</button></form></div>
+</section>
+</main>
+<script src="engine.js"></script>
+<script>
+const $=id=>document.getElementById(id), el=(t,text,cls)=>{const e=document.createElement(t); if(text!==undefined) e.textContent=text; if(cls) e.className=cls; return e;};
+let models=null, experiments=[], world, start, mind, timer=null, done=null;
+
+// ---------- tabs ----------
+const tabs={lab:"Lab",map:"System map",results:"Results",claude:"Ask Claude"};
+for(const [id,name] of Object.entries(tabs)){const b=el("button",name); b.dataset.t=id; b.onclick=()=>show(id); $("tabs").append(b);}
+function show(id){for(const k in tabs){$(k).hidden=k!==id;} [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===id));}
+
+// ---------- lab ----------
+function load(w){stop(); start=copyWorld(w); world=copyWorld(w); mind=newMind(); done=null; $("trace").textContent=""; render();}
+function stop(){clearInterval(timer); timer=null; $("run").textContent="Run";}
+function drawGrid(){
+  const g=$("grid"); g.textContent="";
+  const part=$("which").value!=="brain";
+  for(let r=0;r<6;r++) for(let c=0;c<6;c++){
+    const p=[r,c], b=el("button","","cell"); let label="empty";
+    if(isWall(world,p)){b.classList.add("wall"); label="wall";}
+    if(same(p,world.door)){b.classList.add("door"); b.textContent="D"; label="door";}
+    if(same(p,world.key)&&!world.hasKey){b.textContent="K"; label="key";}
+    if(same(p,world.goal)){b.classList.add("goal"); b.textContent="G"; label="goal";}
+    if(same(p,world.pos)){b.classList.add("agent"); b.textContent=world.hasKey?"A+":"A"; label="agent";}
+    if(part && Math.max(Math.abs(r-world.pos[0]),Math.abs(c-world.pos[1]))>1) b.classList.add("hidden");
+    b.setAttribute("aria-label",`row ${r+1} column ${c+1}: ${label}`); b.onclick=()=>paint(p); g.append(b);
+  }
+}
+function paint(p){
+  const w=copyWorld(world); w.hasKey=false; w.steps=0; const t=$("brush").value;
+  const clear=()=>{w.walls=w.walls.filter(q=>!same(q,p)); if(same(w.key,p)) w.key=null; if(same(w.door,p)) w.door=null;};
+  if(t==="wall"){ if(same(p,w.pos)||same(p,w.goal)) return; const had=isWall(w,p); clear(); if(!had) w.walls.push(p); }
+  else { if((t==="pos"&&same(p,w.goal))||(t==="goal"&&same(p,w.pos))) return;
+    if((t==="key"||t==="door")&&(same(p,w.pos)||same(p,w.goal))) return; clear(); w[t]=p; }
+  load(w);
+}
+function mini(label,size,values){
+  const box=el("div",undefined,"mini"), grid=el("div"); grid.style.gridTemplateColumns=`repeat(${size},9px)`;
+  values.forEach(v=>{const i=el("i"); if(v>0.01) i.style.background=`color-mix(in srgb,var(--accent) ${Math.round(Math.min(1,v)*100)}%,var(--line))`; grid.append(i);});
+  box.append(grid,el("span",label)); return box;
+}
+function render(){
+  drawGrid();
+  const d=solve(world), which=$("which").value;
+  $("status").textContent= done ? (done.solved?`Solved in ${world.steps} steps.`:`Stopped after ${world.steps} steps without reaching the goal.`)
+    : d===null ? "No path to the goal exists in this world." : `Step ${world.steps} of ${limitFor(which)}. Shortest possible from here: ${d}.`;
+  if(!models||done) return;
+  const t=think(models,which,world,mind), full=which==="brain";
+  $("obs").textContent="";
+  const names=full?["agent","walls","goal","key","door","has key"]:["wall/edge","goal","key","door"];
+  names.forEach((n,i)=>$("obs").append(mini(n,full?6:3,Array.from(t.obs.slice(i*(full?36:9),(i+1)*(full?36:9))))));
+  $("layers").textContent=full?"6x6x6 input > 3 convolution layers (32, 64, 32) > 256 numbers > move, value, prediction":
+    `41 inputs > 128 > GRU memory of 128 numbers${which==="memory"?"":" (cleared every step)"} > move, value`;
+  const cv=$("hidden"), x=cv.getContext("2d"), n=t.hidden.length, top=Math.max(...Array.from(t.hidden,Math.abs))||1;
+  x.clearRect(0,0,320,40); x.fillStyle=getComputedStyle(document.body).getPropertyValue("--accent");
+  t.hidden.forEach((v,i)=>{x.globalAlpha=Math.abs(v)/top; x.fillRect(i*320/n,0,320/n+.5,40);});
+  $("probs").textContent="";
+  t.probs.forEach((p,a)=>{const row=el("div",undefined,"bar"), s=el("span"); s.style.width=(p*100)+"%"; const hold=el("div"); hold.append(s);
+    row.append(el("b",NAMES[a]),hold,el("em",(p*100).toFixed(1)+"%")); $("probs").append(row);});
+  $("value").textContent=t.value.toFixed(3);
+  $("predTitle").hidden=$("pred").hidden=$("predNote").hidden=!full; $("pred").textContent="";
+  if(full) NAMES.forEach((n,a)=>$("pred").append(mini("if "+n,6,Array.from(t.next(a)))));
+}
+function advance(){
+  if(!models||done) return;
+  const which=$("which").value, t=think(models,which,world,mind), a=choose(t.probs);
+  mind.last=a; mind.hidden=t.hidden;
+  const r=stepWorld(world,a,limitFor(which));
+  $("trace").prepend(el("div",`step ${world.steps}: ${NAMES[a]} (${(t.probs[a]*100).toFixed(0)}%) at row ${world.pos[0]+1}, column ${world.pos[1]+1}`));
+  if(r.done){done=r; stop();}
+  render();
+}
+$("one").onclick=advance;
+$("run").onclick=()=>{if(timer) return stop(); if(done) load(start); timer=setInterval(advance,350); $("run").textContent="Pause";};
+$("reset").onclick=()=>load(start);
+$("new").onclick=()=>load(makeWorld($("kind").value));
+$("kind").onchange=$("new").onclick;
+$("which").onchange=()=>load(start);
+function measure(which,worlds){let s=0,steps=0; for(const w of worlds){const r=episode(models,which,w); s+=r.solved; steps+=r.steps;}
+  return {solved:s,of:worlds.length,averageSteps:+(steps/worlds.length).toFixed(1)};}
+$("many").onclick=()=>{if(!models) return; $("manyOut").textContent="Running...";
+  setTimeout(()=>{const r=measure($("which").value,Array.from({length:100},()=>makeWorld($("kind").value)));
+    $("manyOut").textContent=`Solved ${r.solved} of 100, average ${r.averageSteps} steps.`;},30);};
+
+// ---------- system map ----------
+const nodes={
+ world:[20,30,"Grid worlds","world.py: maze, key and door, moving goal, plus a never-trained mix.",1],
+ obs:[190,30,"Observation","Full 6x6 view (6 layers) or only the 3x3 cells around the agent.",1],
+ brain:[360,30,"Neural brain","brain.py and memory_brain.py: trained by trial and error (PPO).",1],
+ action:[530,30,"Move","One of four moves, sampled from the network's chances. It changes the world.",1],
+ ppo:[360,120,"Training","Rewards from many worlds update the network weights. Runs in Python, not in this page.",1],
+ tests:[530,120,"Tests","500 layouts kept out of training, compared with simple opponents.",1],
+ planner:[20,230,"Planner","core.py: orders steps by their needs. Used by system.py only.",0],
+ memory:[190,230,"Memory store","core.py: SQLite facts and events. Used by the hand-written maze agent, not the brain.",0],
+ board:[360,230,"Message board","core.py: claims need a review by another role.",0],
+ exp:[530,230,"Experiments","37 method-against-baseline tests. See Results.",0],
+ research:[20,330,"Research loop","researcher.py: tries settings and confirms them on new seeds.",0],
+ evolve:[190,330,"Self-change","evolve.py: rewrites one maze rule inside a fixed grammar.",0],
+ coder:[360,330,"Code writer","coder.py: builds small list programs from examples and reuses them.",0],
+ dash:[530,330,"Dashboard","dashboard.py: local page over experiment files.",0],
+ claude:[700,30,"Claude","The Ask Claude tab. Reads results and drives the Lab. Not part of AETHERION.",0]};
+const links=[["world","obs"],["obs","brain"],["brain","action"],["ppo","brain"],["brain","tests"],["memory","planner"],["memory","board"],["board","exp"]];
+const NS="http://www.w3.org/2000/svg", sv=(t,a)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e;};
+links.forEach(([a,b])=>{const A=nodes[a],B=nodes[b]; $("flow").append(sv("line",{x1:A[0]+70,y1:A[1]+25,x2:B[0]+70,y2:B[1]+25}));});
+$("flow").append(sv("path",{d:"M600 30 C600 2,90 2,90 30",fill:"none",stroke:"var(--mute)"}));
+for(const [id,[x,y,name,text,on]] of Object.entries(nodes)){
+  const g=sv("g",{class:"node"+(on?"":" lone"),tabindex:0,role:"button"}), t=sv("text",{x:x+70,y:y+30,"text-anchor":"middle"}); t.textContent=name;
+  g.append(sv("rect",{x,y,width:140,height:50,rx:8}),t); g.onclick=g.onkeydown=()=>{$("info").textContent=name+": "+text;}; $("flow").append(g);
+}
+
+// ---------- results ----------
+function table(node,head,rows,classes){node.textContent=""; const h=el("tr"); head.forEach(c=>h.append(el("th",c))); node.append(h);
+  rows.forEach(r=>{const tr=el("tr"); r.forEach((c,i)=>tr.append(el("td",c,classes&&i===r.length-1?c:""))); node.append(tr);});}
+const brainTests=[["Full view: maze","99.6%","99.8% hand-written","34.8%"],["Full view: key and door","99.8%","98.0%","2.8%"],["Full view: moving goal","99.2%","100.0%","41.4%"],["Full view: never trained mix","100.0%","97.8%","3.4%"],
+ ["3x3, 16 steps: maze","80.8% (no memory 80.6%)","92.4% map agent","-"],["3x3, 16 steps: key and door","76.8% (no memory 68.2%)","76.0%","-"],["3x3, 16 steps: moving goal","84.2% (no memory 80.2%)","91.0%","-"],["3x3, 16 steps: never trained mix","76.4% (no memory 66.4%)","76.4%","-"]];
+table($("brains"),["Test","Brain","Opponent","Random"],brainTests);
+const num=v=>v===null?"-":(+v).toFixed(3);
+function drawExp(){const rows=experiments.filter(r=>!$("filter").value||r.verdict===$("filter").value);
+  $("count").textContent=`${rows.length} of ${experiments.length}`;
+  table($("exp"),["Experiment","Method","Baseline","Difference","Verdict"],rows.map(r=>[r.name.replaceAll("_"," "),num(r.method),num(r.baseline),num(r.diff),r.verdict]),true);}
+$("filter").onchange=drawExp;
+
+// ---------- Claude ----------
+const history=[]; let sample=null, control=null;
+function say(who,text){const m=el("div",text,"msg "+who); $("log").append(m); $("log").scrollTop=$("log").scrollHeight; return m;}
+const describe=()=>({brainSelected:$("which").value,type:world.kind,agent:world.pos,goal:world.goal,key:world.key,door:world.door,walls:world.walls,shortestPath:solve(world),steps:world.steps});
+const cell={type:"array",items:{type:"integer"},description:"[row, column], each 0 to 5"};
+const tools=[
+ {name:"get_current_world",description:"The world in the Lab right now.",execute:async()=>describe()},
+ {name:"load_world",description:"Put a new 6x6 world in the Lab. walls is a list of cells.",inputSchema:{type:"object",properties:{agent:cell,goal:cell,key:cell,door:cell,walls:{type:"array",items:cell},moving:{type:"boolean"}},required:["agent","goal","walls"]},
+  execute:async i=>{const ok=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&inside(p);
+    if(![i.agent,i.goal,...(i.walls||[]),...[i.key,i.door].filter(Boolean)].every(ok)) throw new Error("cells must be [row,column] from 0 to 5");
+    if(same(i.agent,i.goal)) throw new Error("agent and goal must differ");
+    const kind=(i.door?"keydoor":"maze")+(i.moving?"_moving":"");
+    load({kind,pos:i.agent,goal:i.goal,key:i.key||null,door:i.door||null,walls:(i.walls||[]).filter(p=>![i.agent,i.goal,i.key,i.door].some(q=>same(p,q))),hasKey:false,steps:0});
+    return describe();}},
+ {name:"run_brain",description:"Run a brain on the Lab world several times. brain is brain, memory or no_memory.",inputSchema:{type:"object",properties:{brain:{type:"string",enum:["brain","memory","no_memory"]},times:{type:"integer",minimum:1,maximum:50}},required:["brain"]},
+  execute:async i=>{if(!models) throw new Error("models not loaded"); if(!["brain","memory","no_memory"].includes(i.brain)) throw new Error("unknown brain");
+    const n=Math.min(50,Math.max(1,i.times||20)); return measure(i.brain,Array.from({length:n},()=>start));}},
+ {name:"get_experiments",description:"Measured experiment results and brain tests.",execute:async()=>({experiments:experiments.map(r=>[r.name,r.verdict,+num(r.method),+num(r.baseline)]),brainTests})}];
+const system=()=>`You help the builder of AETHERION, a project whose goal is AGI. Today it is: neural brains that solve 6x6 grid worlds (full view, or 3x3 view with or without GRU memory, step limits 40 and 60), separate unconnected modules (memory store, planner, message board, 37 toy experiments, a narrow rule rewriter, a list-program writer). It is not AGI; say so if it matters. The world model is right 99% of the time for the preferred move and 6% for other moves, so it cannot be used to plan. You are a separate assistant, not AETHERION. Use the tools to check claims before stating them. Answer in short, simple, plain text without markdown.`;
+async function send(q){
+  if(!sample){say("claude","Claude is not available in this view. The Lab and Results still work."); return;}
+  if(control||!q.trim()) return;
+  say("you",q); const out=say("claude","Thinking..."); control=new AbortController(); $("stop").hidden=false;
+  const turns=[...history.slice(-8),{role:"user",content:q}];
+  try{ const r=await sample([{role:"user",content:system()},{role:"assistant",content:"Understood."},...turns],{tools,cache:false,signal:control.signal,onText:({text})=>{out.textContent=text;}});
+    out.textContent=r.text+(r.truncated?" (cut off)":""); history.push({role:"user",content:q},{role:"assistant",content:r.text});
+  }catch(e){ if(e.code==="not_granted"){out.textContent="Claude access was not allowed. The rest of the page still works."; sample=null;}
+    else out.textContent=(e.text?e.text+"\n\n":"")+(control.signal.aborted?"Stopped.":"Could not get an answer: "+(e.message||e.code)); }
+  control=null; $("stop").hidden=true;
+}
+$("ask").onsubmit=e=>{e.preventDefault(); const q=$("q").value; $("q").value=""; send(q);};
+$("stop").onclick=()=>control&&control.abort();
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>send(b.dataset.q));
+
+// ---------- start ----------
+show("lab"); load(makeWorld("maze"));
+(async()=>{
+  try{const raw=await (await fetch("weights.json")).json(); models={}; for(const k in raw) models[k]=decode(raw[k]); render();}
+  catch(e){$("status").textContent="Could not load the trained brains. Reload the page to try again.";}
+  try{experiments=await (await fetch("results.json")).json(); drawExp();}catch(e){$("count").textContent="Could not load results.";}
+})();
+(async()=>{try{sample=window.claude?.use?await window.claude.use("sample"):null;}catch(e){sample=null;}})();
+</script>

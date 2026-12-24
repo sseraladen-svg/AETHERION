@@ -17,6 +17,14 @@ One neural network that learns by trial and error. No movement rules are written
 
 Details: `docs/brain_results.md`. Code: `aetherion/brain.py`, `aetherion/world.py`.
 
+## Console
+`interface/index.html` runs the trained brains in the browser and shows each step's data flow.
+Locally (PowerShell): `python -m http.server 8000 -d interface`, then open http://localhost:8000.
+The Ask Claude tab works only in the published claude.ai version.
+
+Known flaw: the world model predicts the next position well only for the preferred move (99.1%), not
+for other moves (6.0%).
+
 ## Seeing only nearby cells
 `aetherion/memory_brain.py` sees just the 3x3 cells around it. With 60 steps, it solves 99-100% with or
 without memory. With only 16 steps, memory helps on key worlds (76.8% vs 68.2%; never-trained kind
