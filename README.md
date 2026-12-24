@@ -5,6 +5,11 @@
 **Where it stands:** an early first step. It is not AGI yet. It has a learned brain that solves small
 grid worlds, plus a set of small research experiments.
 
+## The agent
+The Agent tab of the console (`interface/mind.js`) takes any goal: it plans, gives steps to specialist
+roles, writes and runs JavaScript, searches the web, reviews its work and saves lessons. Its reasoning
+model is Claude, so it works only in the published claude.ai page. Not yet measured on real goals.
+
 ## The brain
 One neural network that learns by trial and error. No movement rules are written for it.
 

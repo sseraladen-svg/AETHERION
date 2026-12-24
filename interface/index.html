@@ -40,8 +40,16 @@ svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mu
 </style>
 <main>
 <h1>AETHERION console</h1>
-<div class="mono">Goal: build AGI. State today: small grid worlds. Not AGI yet.</div>
+<div class="mono">Goal: build AGI. State today: early agent plus small trained brains. Not AGI yet.</div>
 <nav id="tabs"></nav>
+
+<section id="agent" hidden>
+  <div class="card"><h2>Give AETHERION a goal</h2>
+  <p class="mono">It plans, hands steps to specialist roles, writes and runs code, searches the web, reviews its work and keeps lessons for next time. Claude is its reasoning model. It is not AGI, and it only acts inside this page.</p>
+  <textarea id="goal" rows="3" style="width:100%;box-sizing:border-box" aria-label="Goal" placeholder="Example: design and test a method that solves the Tower of Hanoi for any number of discs"></textarea>
+  <div class="row"><button id="go">Start</button><button id="halt" hidden>Stop</button><button id="forget">Forget lessons</button><span class="mono" id="agentState" role="status"></span></div></div>
+  <div id="stream" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
+</section>
 
 <section id="lab" class="cols">
   <div class="card">
@@ -91,12 +99,13 @@ svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mu
 </section>
 </main>
 <script src="engine.js"></script>
+<script src="mind.js"></script>
 <script>
 const $=id=>document.getElementById(id), el=(t,text,cls)=>{const e=document.createElement(t); if(text!==undefined) e.textContent=text; if(cls) e.className=cls; return e;};
 let models=null, experiments=[], world, start, mind, timer=null, done=null;
 
 // ---------- tabs ----------
-const tabs={lab:"Lab",map:"System map",results:"Results",claude:"Ask Claude"};
+const tabs={agent:"Agent",lab:"Small brain",map:"System map",results:"Results",claude:"Ask Claude"};
 for(const [id,name] of Object.entries(tabs)){const b=el("button",name); b.dataset.t=id; b.onclick=()=>show(id); $("tabs").append(b);}
 function show(id){for(const k in tabs){$(k).hidden=k!==id;} [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===id));}
 
@@ -189,6 +198,7 @@ const nodes={
  evolve:[190,330,"Self-change","evolve.py: rewrites one maze rule inside a fixed grammar.",0],
  coder:[360,330,"Code writer","coder.py: builds small list programs from examples and reuses them.",0],
  dash:[530,330,"Dashboard","dashboard.py: local page over experiment files.",0],
+ mind:[700,230,"Agent","mind.js: plan, specialist roles, code, web search, review, lessons. Uses Claude as its reasoning model. Not connected to the small brain.",0],
  claude:[700,30,"Claude","The Ask Claude tab. Reads results and drives the Lab. Not part of AETHERION.",0]};
 const links=[["world","obs"],["obs","brain"],["brain","action"],["ppo","brain"],["brain","tests"],["memory","planner"],["memory","board"],["board","exp"]];
 const NS="http://www.w3.org/2000/svg", sv=(t,a)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e;};
@@ -246,7 +256,34 @@ $("stop").onclick=()=>control&&control.abort();
 document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>send(b.dataset.q));
 
 // ---------- start ----------
-show("lab"); load(makeWorld("maze"));
+// ---------- agent ----------
+let lessonsHere=[], lessonDoc=null, mindSample=null, running=null;
+const store={
+  async load(){ if(!lessonDoc) return lessonsHere; try{const s=await lessonDoc.get(); return s.exists?[...(s.data().lessons||[])]:[];}catch(e){return lessonsHere;} },
+  async save(list){ lessonsHere=list; if(lessonDoc){try{await lessonDoc.set({lessons:list});}catch(e){$("agentState").textContent="Lessons could not be saved.";}} }};
+function entry(who,text){const d=el("div",undefined,"card"); d.append(el("h3",who));
+  const body=el("div",text); body.style.whiteSpace="pre-wrap"; body.style.overflowWrap="anywhere"; if(who==="code"||who==="result"||who==="error") body.className="mono";
+  d.append(body); $("stream").append(d); d.scrollIntoView({block:"nearest"});}
+$("go").onclick=async()=>{
+  const goal=$("goal").value.trim(); if(running) return;
+  if(!goal){$("agentState").textContent="Type a goal first."; return;}
+  if(!mindSample){$("agentState").textContent="The agent works only in the published claude.ai page, with access allowed."; return;}
+  running=new AbortController(); $("go").hidden=true; $("halt").hidden=false; $("agentState").textContent="Working..."; $("stream").textContent="";
+  try{ let search=false; try{search=!!(await mindSample.limits()).webSearch;}catch(e){}
+    await runAgent(goal,{sample:mindSample,store,log:entry,signal:running.signal,search}); $("agentState").textContent="Finished."; }
+  catch(e){ $("agentState").textContent=running.signal.aborted?"Stopped.":"Stopped by an error: "+(e.message||e.code); }
+  running=null; $("go").hidden=false; $("halt").hidden=true;
+};
+$("halt").onclick=()=>running&&running.abort();
+$("forget").onclick=async()=>{if(running) return; await store.save([]); $("agentState").textContent="Lessons cleared.";};
+(async()=>{ try{ if(!window.claude?.use) return;
+    mindSample=await window.claude.use("sample");
+    const db=await window.claude.use("db"), user=await window.claude.use("user"), id=user&&await user.id();
+    if(db&&id) lessonDoc=db.doc(`data/users/${id}/mind/lessons`);
+    else $("agentState").textContent="Lessons will last only until you close the page.";
+  }catch(e){} })();
+
+show("agent"); load(makeWorld("maze"));
 (async()=>{
   try{const raw=await (await fetch("weights.json")).json(); models={}; for(const k in raw) models[k]=decode(raw[k]); render();}
   catch(e){$("status").textContent="Could not load the trained brains. Reload the page to try again.";}

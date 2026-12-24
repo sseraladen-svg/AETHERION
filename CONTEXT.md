@@ -16,6 +16,7 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Agent (interface/mind.js): goal, plan, roles, code, search, review, lessons; uses Claude; tested with a stand-in model only
 - Web console in interface/ (runs the brains, shows data flow)
 - Partial-view brain with memory: memory helps only under tight step limits
 - Code writer (aetherion/coder.py): reuse needs fewer attempts, does not solve more tasks
@@ -38,6 +39,6 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
 
 ## Next
-1. Larger partial-view worlds where memory is required; repeat with several training seeds
-2. Fix the world model (6% right for moves not taken), then plan with it
-3. Measure faster learning of new world kinds
+1. Run the agent on real goals; keep a fixed set of goals and score it
+2. Test whether saved lessons improve that score
+3. Fix the small brain's world model
