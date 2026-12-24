@@ -1,0 +1,1948 @@
+{
+ "seeds": 16,
+ "practice_tasks": 60,
+ "test_tasks": 60,
+ "experiments": [
+  {
+   "id": "G1",
+   "title": "Ordered search",
+   "hypothesis": "Smallest-first search solves more than random program guessing",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "modules": [
+      "synth"
+     ]
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "search": "random",
+     "modules": [
+      "synth"
+     ]
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7520833333333333,
+    "baseline": 0.5333333333333334,
+    "gain": 0.21875,
+    "ci95": 0.03459838055763084,
+    "verdict": "better",
+    "only_variant": 262,
+    "only_baseline": 52,
+    "tasks": 960,
+    "solve": [
+     0.7520833333333333,
+     0.5333333333333334
+    ],
+    "cost": [
+     2335.1875,
+     1800.5104166666667
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.7520833333333333,
+    "baseline": 0.7374999999999999,
+    "gain": 0.014583333333333323,
+    "ci95": 0.02570872716585606,
+    "verdict": "no clear difference",
+    "only_variant": 82,
+    "only_baseline": 68,
+    "tasks": 960,
+    "solve": [
+     0.7520833333333333,
+     0.7374999999999999
+    ],
+    "cost": [
+     1541.2822916666667,
+     1052.0979166666666
+    ]
+   }
+  },
+  {
+   "id": "G2",
+   "title": "Behaviour pruning",
+   "hypothesis": "Dropping programs that behave alike lets the same budget go further",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "modules": [
+      "synth"
+     ]
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "synth"
+     ],
+     "prune": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7520833333333333,
+    "baseline": 0.6260416666666666,
+    "gain": 0.12604166666666666,
+    "ci95": 0.031761901557568334,
+    "verdict": "better",
+    "only_variant": 123,
+    "only_baseline": 2,
+    "tasks": 960,
+    "solve": [
+     0.7520833333333333,
+     0.6260416666666666
+    ],
+    "cost": [
+     2335.1875,
+     2399.4239583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.7520833333333333,
+    "baseline": 0.7000000000000001,
+    "gain": 0.052083333333333315,
+    "ci95": 0.01887040530751544,
+    "verdict": "better",
+    "only_variant": 54,
+    "only_baseline": 4,
+    "tasks": 960,
+    "solve": [
+     0.7520833333333333,
+     0.7000000000000001
+    ],
+    "cost": [
+     1541.2822916666667,
+     1601.5572916666665
+    ]
+   }
+  },
+  {
+   "id": "G3",
+   "title": "Learned guide",
+   "hypothesis": "A network trained on self-made tasks picks operations that solve more",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "recall",
+      "numeric",
+      "skills",
+      "synth"
+     ]
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7989583333333333,
+    "gain": -0.001041666666666663,
+    "ci95": 0.03689130801405457,
+    "verdict": "no clear difference",
+    "only_variant": 71,
+    "only_baseline": 72,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7989583333333333
+    ],
+    "cost": [
+     786.6614583333333,
+     1175.3708333333334
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.7520833333333334,
+    "gain": 0.10208333333333333,
+    "ci95": 0.03223924217195187,
+    "verdict": "better",
+    "only_variant": 108,
+    "only_baseline": 10,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.7520833333333334
+    ],
+    "cost": [
+     618.4302083333333,
+     1218.9614583333332
+    ]
+   }
+  },
+  {
+   "id": "G4",
+   "title": "Skill library",
+   "hypothesis": "Keeping solved programs as new operations helps later tasks",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "recall",
+      "numeric",
+      "guided",
+      "synth"
+     ],
+     "abstraction": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7625,
+    "gain": 0.03541666666666667,
+    "ci95": 0.022433444922693817,
+    "verdict": "better",
+    "only_variant": 46,
+    "only_baseline": 12,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7625
+    ],
+    "cost": [
+     786.6614583333333,
+     823.7260416666668
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8583333333333333,
+    "gain": -0.004166666666666666,
+    "ci95": 0.0060656255784055264,
+    "verdict": "no clear difference",
+    "only_variant": 3,
+    "only_baseline": 7,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8583333333333333
+    ],
+    "cost": [
+     618.4302083333333,
+     596.9052083333333
+    ]
+   }
+  },
+  {
+   "id": "G5",
+   "title": "Episodic recall",
+   "hypothesis": "Trying past solutions first lowers the search cost",
+   "metric": "cost",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "numeric",
+      "guided",
+      "skills",
+      "synth"
+     ]
+    },
+    "protocol": "std",
+    "metric": "cost"
+   },
+   "familiar": {
+    "variant": 786.6614583333333,
+    "baseline": 838.753125,
+    "gain": 52.09166666666666,
+    "ci95": 59.86447049460599,
+    "verdict": "no clear difference",
+    "only_variant": 6,
+    "only_baseline": 19,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.8114583333333334
+    ],
+    "cost": [
+     786.6614583333333,
+     838.753125
+    ]
+   },
+   "unfamiliar": {
+    "variant": 618.4302083333333,
+    "baseline": 669.8375,
+    "gain": 51.40729166666668,
+    "ci95": 67.88320585825194,
+    "verdict": "no clear difference",
+    "only_variant": 4,
+    "only_baseline": 3,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8531249999999999
+    ],
+    "cost": [
+     618.4302083333333,
+     669.8375
+    ]
+   }
+  },
+  {
+   "id": "G6",
+   "title": "Number fitting",
+   "hypothesis": "A separate method for number answers adds solves",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "recall",
+      "guided",
+      "skills",
+      "synth"
+     ]
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.8197916666666667,
+    "gain": -0.021875000000000006,
+    "ci95": 0.02094147270042982,
+    "verdict": "worse",
+    "only_variant": 8,
+    "only_baseline": 29,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.8197916666666667
+    ],
+    "cost": [
+     786.6614583333333,
+     836.4375
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8374999999999999,
+    "gain": 0.016666666666666677,
+    "ci95": 0.007249809224820765,
+    "verdict": "better",
+    "only_variant": 18,
+    "only_baseline": 2,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8374999999999999
+    ],
+    "cost": [
+     618.4302083333333,
+     713.9468750000001
+    ]
+   }
+  },
+  {
+   "id": "G7",
+   "title": "Inventing operations",
+   "hypothesis": "Turning repeated two-step chains into operations solves more",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "abstraction": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7864583333333333,
+    "gain": 0.011458333333333334,
+    "ci95": 0.013256945722200337,
+    "verdict": "no clear difference",
+    "only_variant": 18,
+    "only_baseline": 7,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7864583333333333
+    ],
+    "cost": [
+     786.6614583333333,
+     823.1375
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8541666666666667,
+    "gain": 0.0,
+    "ci95": 0.0032422132501208466,
+    "verdict": "no clear difference",
+    "only_variant": 2,
+    "only_baseline": 2,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8541666666666667
+    ],
+    "cost": [
+     618.4302083333333,
+     637.7114583333333
+    ]
+   }
+  },
+  {
+   "id": "G8",
+   "title": "Transfer",
+   "hypothesis": "Practice on related tasks helps more than practice on unrelated ones",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "unrelated",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7614583333333333,
+    "gain": 0.036458333333333336,
+    "ci95": 0.02274609591902073,
+    "verdict": "better",
+    "only_variant": 45,
+    "only_baseline": 10,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7614583333333333
+    ],
+    "cost": [
+     786.6614583333333,
+     804.5729166666666
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8510416666666667,
+    "gain": 0.0031250000000000028,
+    "ci95": 0.0066593749999999995,
+    "verdict": "no clear difference",
+    "only_variant": 7,
+    "only_baseline": 4,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8510416666666667
+    ],
+    "cost": [
+     618.4302083333333,
+     580.7479166666667
+    ]
+   }
+  },
+  {
+   "id": "G9",
+   "title": "Retention",
+   "hypothesis": "Evicting the least used skill keeps old ability better than evicting the oldest",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "skill_limit": 8
+    },
+    "protocol": "retention"
+   },
+   "baseline": {
+    "changes": {
+     "skill_limit": 8,
+     "eviction": "oldest"
+    },
+    "protocol": "retention",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.8177083333333333,
+    "baseline": 0.8,
+    "gain": 0.017708333333333326,
+    "ci95": 0.012332669203097611,
+    "verdict": "better",
+    "only_variant": 18,
+    "only_baseline": 1,
+    "tasks": 960,
+    "solve": [
+     0.8177083333333333,
+     0.8
+    ],
+    "cost": [
+     763.4614583333333,
+     821.7541666666666
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8510416666666667,
+    "baseline": 0.8520833333333333,
+    "gain": -0.00104166666666667,
+    "ci95": 0.0022197916666666733,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 1,
+    "tasks": 960,
+    "solve": [
+     0.8510416666666667,
+     0.8520833333333333
+    ],
+    "cost": [
+     584.7916666666667,
+     586.5395833333333
+    ]
+   }
+  },
+  {
+   "id": "G10",
+   "title": "Curiosity",
+   "hypothesis": "Picking 60 of 120 practice tasks by learning progress beats taking the first 60",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "curiosity": true
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.8197916666666667,
+    "baseline": 0.7979166666666666,
+    "gain": 0.021875000000000006,
+    "ci95": 0.027071752586822043,
+    "verdict": "no clear difference",
+    "only_variant": 35,
+    "only_baseline": 14,
+    "tasks": 960,
+    "solve": [
+     0.8197916666666667,
+     0.7979166666666666
+    ],
+    "cost": [
+     752.4520833333333,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8479166666666667,
+    "baseline": 0.8541666666666666,
+    "gain": -0.006249999999999999,
+    "ci95": 0.00850115486095315,
+    "verdict": "no clear difference",
+    "only_variant": 7,
+    "only_baseline": 13,
+    "tasks": 960,
+    "solve": [
+     0.8479166666666667,
+     0.8541666666666666
+    ],
+    "cost": [
+     655.7395833333333,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "C1",
+   "title": "Self-prediction",
+   "hypothesis": "The self-model predicts its own success better than its average success rate",
+   "metric": "brier_self",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "brier_base"
+   },
+   "familiar": {
+    "variant": 0.17477419063470556,
+    "baseline": 0.16284722222222223,
+    "gain": -0.011926968412483321,
+    "ci95": 0.009713850684531952,
+    "verdict": "worse",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7979166666666666
+    ],
+    "cost": [
+     786.6614583333333,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.13659815092819227,
+    "baseline": 0.13517361111111112,
+    "gain": -0.0014245398170811248,
+    "ci95": 0.009293557162354813,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8541666666666666
+    ],
+    "cost": [
+     618.4302083333333,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "C2",
+   "title": "Learning self-model",
+   "hypothesis": "A self-model that learns predicts better than one that never learns",
+   "metric": "brier_self",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "learn_self": false
+    },
+    "protocol": "std",
+    "metric": "brier_self"
+   },
+   "familiar": {
+    "variant": 0.17477419063470556,
+    "baseline": 0.25,
+    "gain": 0.07522580936529444,
+    "ci95": 0.025939186899086867,
+    "verdict": "better",
+    "only_variant": 69,
+    "only_baseline": 36,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7635416666666667
+    ],
+    "cost": [
+     786.6614583333333,
+     620.365625
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.13659815092819227,
+    "baseline": 0.25,
+    "gain": 0.11340184907180775,
+    "ci95": 0.02335726090349982,
+    "verdict": "better",
+    "only_variant": 33,
+    "only_baseline": 8,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.828125
+    ],
+    "cost": [
+     618.4302083333333,
+     637.6552083333333
+    ]
+   }
+  },
+  {
+   "id": "C3",
+   "title": "Predicting own effort",
+   "hypothesis": "The self-model predicts its search cost better than the average practice cost",
+   "metric": "cost_error",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "cost_error_base"
+   },
+   "familiar": {
+    "variant": 661.1961319515352,
+    "baseline": 655.7279513888889,
+    "gain": -5.468180562646385,
+    "ci95": 22.731463340841096,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7979166666666666
+    ],
+    "cost": [
+     786.6614583333333,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 826.0884660623253,
+    "baseline": 809.9511805555555,
+    "gain": -16.13728550676983,
+    "ci95": 31.94309297462567,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8541666666666666
+    ],
+    "cost": [
+     618.4302083333333,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "C4",
+   "title": "Calibrated confidence",
+   "hypothesis": "Learned confidence is closer to the truth than 'it fits, so it is right'",
+   "metric": "brier_conf",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "brier_sure"
+   },
+   "familiar": {
+    "variant": 0.13500049143516502,
+    "baseline": 0.16249999999999998,
+    "gain": 0.027499508564835,
+    "ci95": 0.010161702394829579,
+    "verdict": "better",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7979166666666666
+    ],
+    "cost": [
+     786.6614583333333,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.08141226914512287,
+    "baseline": 0.08229166666666667,
+    "gain": 0.0008793975215437887,
+    "ci95": 0.008260254262531552,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8541666666666666
+    ],
+    "cost": [
+     618.4302083333333,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "C5",
+   "title": "Knowing when not to answer",
+   "hypothesis": "Withholding low-confidence answers raises accuracy of given answers",
+   "metric": "selective",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "abstain": 0.5
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "answered_right"
+   },
+   "familiar": {
+    "variant": 0.8330123870031088,
+    "baseline": 0.8305229535605643,
+    "gain": 0.002489433442544507,
+    "ci95": 0.004418302620979568,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 1,
+    "tasks": 960,
+    "solve": [
+     0.796875,
+     0.7979166666666666
+    ],
+    "cost": [
+     786.6614583333333,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.9116632610275299,
+    "baseline": 0.9116632610275299,
+    "gain": 0.0,
+    "ci95": 0.0,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8541666666666666
+    ],
+    "cost": [
+     618.4302083333333,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "C6",
+   "title": "Noticing disagreement",
+   "hypothesis": "Disagreement between fitting programs is a useful doubt signal",
+   "metric": "auroc",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "agreement": false
+    },
+    "protocol": "std",
+    "metric": "auroc"
+   },
+   "familiar": {
+    "variant": 0.6138703809171124,
+    "baseline": 0.6140345177432225,
+    "gain": -0.00016413682610993963,
+    "ci95": 0.0003497755764402813,
+    "verdict": "no clear difference",
+    "only_variant": 1,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.796875
+    ],
+    "cost": [
+     786.6614583333333,
+     782.1125
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8148163214749486,
+    "baseline": 0.8055742843146066,
+    "gain": 0.009242037160341957,
+    "ci95": 0.01969478118868871,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 1,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8552083333333333
+    ],
+    "cost": [
+     618.4302083333333,
+     609.265625
+    ]
+   }
+  },
+  {
+   "id": "C7",
+   "title": "Shared workspace",
+   "hypothesis": "Modules sharing partial results solve more than isolated modules",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "broadcast": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.8177083333333334,
+    "gain": -0.019791666666666673,
+    "ci95": 0.022041983560458292,
+    "verdict": "no clear difference",
+    "only_variant": 11,
+    "only_baseline": 30,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.8177083333333334
+    ],
+    "cost": [
+     786.6614583333333,
+     784.5260416666666
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.84375,
+    "gain": 0.010416666666666671,
+    "ci95": 0.010188497153539627,
+    "verdict": "better",
+    "only_variant": 13,
+    "only_baseline": 3,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.84375
+    ],
+    "cost": [
+     618.4302083333333,
+     688.965625
+    ]
+   }
+  },
+  {
+   "id": "C8",
+   "title": "Recurrence",
+   "hypothesis": "Two passes through the workspace beat one pass with the same budget",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "cycles": 2
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.765625,
+    "baseline": 0.7979166666666666,
+    "gain": -0.03229166666666666,
+    "ci95": 0.01875691120891066,
+    "verdict": "worse",
+    "only_variant": 11,
+    "only_baseline": 42,
+    "tasks": 960,
+    "solve": [
+     0.765625,
+     0.7979166666666666
+    ],
+    "cost": [
+     731.95625,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8447916666666666,
+    "baseline": 0.8541666666666666,
+    "gain": -0.009375000000000008,
+    "ci95": 0.0064590470427773015,
+    "verdict": "worse",
+    "only_variant": 8,
+    "only_baseline": 17,
+    "tasks": 960,
+    "solve": [
+     0.8447916666666666,
+     0.8541666666666666
+    ],
+    "cost": [
+     572.1375,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "C9",
+   "title": "Ignition",
+   "hypothesis": "Stopping on a confident answer saves work",
+   "metric": "cost",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "ignition": 2.0
+    },
+    "protocol": "std",
+    "metric": "cost"
+   },
+   "familiar": {
+    "variant": 786.6614583333333,
+    "baseline": 1772.125,
+    "gain": 985.4635416666667,
+    "ci95": 110.56629625009028,
+    "verdict": "better",
+    "only_variant": 17,
+    "only_baseline": 35,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.8166666666666667
+    ],
+    "cost": [
+     786.6614583333333,
+     1772.125
+    ]
+   },
+   "unfamiliar": {
+    "variant": 618.4302083333333,
+    "baseline": 1497.7864583333335,
+    "gain": 879.35625,
+    "ci95": 91.83281971135685,
+    "verdict": "better",
+    "only_variant": 10,
+    "only_baseline": 8,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8520833333333333
+    ],
+    "cost": [
+     618.4302083333333,
+     1497.7864583333335
+    ]
+   }
+  },
+  {
+   "id": "C10",
+   "title": "Continuity",
+   "hypothesis": "Reloading its saved history beats starting blank",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "restart"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "amnesia",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7489583333333334,
+    "gain": 0.04895833333333333,
+    "ci95": 0.02541960321008605,
+    "verdict": "better",
+    "only_variant": 55,
+    "only_baseline": 8,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7489583333333334
+    ],
+    "cost": [
+     786.6614583333333,
+     782.5562499999999
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8510416666666667,
+    "gain": 0.003124999999999996,
+    "ci95": 0.01036431164844923,
+    "verdict": "no clear difference",
+    "only_variant": 13,
+    "only_baseline": 10,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8510416666666667
+    ],
+    "cost": [
+     618.4302083333333,
+     524.909375
+    ]
+   }
+  },
+  {
+   "id": "I1",
+   "title": "Self-directed attention",
+   "hypothesis": "Ordering modules by the self-model lowers cost",
+   "metric": "cost",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "attention": "fixed"
+    },
+    "protocol": "std",
+    "metric": "cost"
+   },
+   "familiar": {
+    "variant": 786.6614583333333,
+    "baseline": 719.575,
+    "gain": -67.08645833333331,
+    "ci95": 126.896190728076,
+    "verdict": "no clear difference",
+    "only_variant": 49,
+    "only_baseline": 33,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.78125
+    ],
+    "cost": [
+     786.6614583333333,
+     719.575
+    ]
+   },
+   "unfamiliar": {
+    "variant": 618.4302083333333,
+    "baseline": 734.7364583333333,
+    "gain": 116.30624999999998,
+    "ci95": 79.76546272131885,
+    "verdict": "better",
+    "only_variant": 23,
+    "only_baseline": 8,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8385416666666667
+    ],
+    "cost": [
+     618.4302083333333,
+     734.7364583333333
+    ]
+   }
+  },
+  {
+   "id": "I2",
+   "title": "Self-directed budget",
+   "hypothesis": "Giving more budget where success is predicted solves more",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "allocation": "equal"
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.78125,
+    "gain": 0.016666666666666677,
+    "ci95": 0.018340727801706674,
+    "verdict": "no clear difference",
+    "only_variant": 30,
+    "only_baseline": 14,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.78125
+    ],
+    "cost": [
+     786.6614583333333,
+     703.2781249999999
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8458333333333333,
+    "gain": 0.008333333333333331,
+    "ci95": 0.004585181950426669,
+    "verdict": "better",
+    "only_variant": 10,
+    "only_baseline": 2,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8458333333333333
+    ],
+    "cost": [
+     618.4302083333333,
+     579.0854166666667
+    ]
+   }
+  },
+  {
+   "id": "I3",
+   "title": "Second look",
+   "hypothesis": "Doubling the budget only when unsure costs less than always doubling it",
+   "metric": "cost",
+   "higher_is_better": false,
+   "variant": {
+    "changes": {
+     "second_look": true
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "budget": 8000
+    },
+    "protocol": "std",
+    "metric": "cost"
+   },
+   "familiar": {
+    "variant": 928.2791666666667,
+    "baseline": 1176.2635416666667,
+    "gain": 247.98437500000003,
+    "ci95": 210.54605435790728,
+    "verdict": "better",
+    "only_variant": 12,
+    "only_baseline": 20,
+    "tasks": 960,
+    "solve": [
+     0.8135416666666667,
+     0.821875
+    ],
+    "cost": [
+     928.2791666666667,
+     1176.2635416666667
+    ]
+   },
+   "unfamiliar": {
+    "variant": 900.2333333333335,
+    "baseline": 1073.4072916666667,
+    "gain": 173.1739583333333,
+    "ci95": 236.15833827168083,
+    "verdict": "no clear difference",
+    "only_variant": 3,
+    "only_baseline": 15,
+    "tasks": 960,
+    "solve": [
+     0.8552083333333333,
+     0.8677083333333333
+    ],
+    "cost": [
+     900.2333333333335,
+     1073.4072916666667
+    ]
+   }
+  },
+  {
+   "id": "I4",
+   "title": "Learning from surprise",
+   "hypothesis": "Practising again where the self-prediction failed helps",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "replay": true
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.8135416666666667,
+    "baseline": 0.7979166666666666,
+    "gain": 0.015624999999999993,
+    "ci95": 0.02210151637262313,
+    "verdict": "no clear difference",
+    "only_variant": 44,
+    "only_baseline": 29,
+    "tasks": 960,
+    "solve": [
+     0.8135416666666667,
+     0.7979166666666666
+    ],
+    "cost": [
+     1437.921875,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.84375,
+    "baseline": 0.8541666666666666,
+    "gain": -0.010416666666666671,
+    "ci95": 0.007858605933029615,
+    "verdict": "worse",
+    "only_variant": 9,
+    "only_baseline": 19,
+    "tasks": 960,
+    "solve": [
+     0.84375,
+     0.8541666666666666
+    ],
+    "cost": [
+     1303.6729166666667,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "I5",
+   "title": "Workspace with skills",
+   "hypothesis": "With skills present, sharing still adds solves",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "modules": [
+      "skills",
+      "synth"
+     ]
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "skills",
+      "synth"
+     ],
+     "broadcast": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.8093750000000001,
+    "baseline": 0.8010416666666667,
+    "gain": 0.008333333333333331,
+    "ci95": 0.016847034234547042,
+    "verdict": "no clear difference",
+    "only_variant": 22,
+    "only_baseline": 14,
+    "tasks": 960,
+    "solve": [
+     0.8093750000000001,
+     0.8010416666666667
+    ],
+    "cost": [
+     1570.134375,
+     1637.265625
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.7218749999999999,
+    "baseline": 0.6885416666666666,
+    "gain": 0.03333333333333334,
+    "ci95": 0.011231356156364688,
+    "verdict": "better",
+    "only_variant": 42,
+    "only_baseline": 10,
+    "tasks": 960,
+    "solve": [
+     0.7218749999999999,
+     0.6885416666666666
+    ],
+    "cost": [
+     1716.1270833333333,
+     1891.0416666666665
+    ]
+   }
+  },
+  {
+   "id": "I6",
+   "title": "Workspace with guide",
+   "hypothesis": "The guide gains from partial results shared by other modules",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "modules": [
+      "numeric",
+      "guided"
+     ]
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "numeric",
+      "guided"
+     ],
+     "broadcast": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.725,
+    "baseline": 0.725,
+    "gain": 0.0,
+    "ci95": 0.0,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.725,
+     0.725
+    ],
+    "cost": [
+     801.4708333333333,
+     795.625
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8510416666666667,
+    "baseline": 0.8510416666666667,
+    "gain": 0.0,
+    "ci95": 0.0,
+    "verdict": "no clear difference",
+    "only_variant": 0,
+    "only_baseline": 0,
+    "tasks": 960,
+    "solve": [
+     0.8510416666666667,
+     0.8510416666666667
+    ],
+    "cost": [
+     543.8489583333333,
+     558.4541666666667
+    ]
+   }
+  },
+  {
+   "id": "I7",
+   "title": "Remembered self",
+   "hypothesis": "Restoring the self-model and confidence adds to restoring skills alone",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "restart"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "skills_only",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.76875,
+    "gain": 0.02916666666666666,
+    "ci95": 0.03217804773113244,
+    "verdict": "no clear difference",
+    "only_variant": 64,
+    "only_baseline": 36,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.76875
+    ],
+    "cost": [
+     786.6614583333333,
+     573.8677083333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.828125,
+    "gain": 0.026041666666666685,
+    "ci95": 0.015538541666666668,
+    "verdict": "better",
+    "only_variant": 33,
+    "only_baseline": 8,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.828125
+    ],
+    "cost": [
+     618.4302083333333,
+     633.6802083333332
+    ]
+   }
+  },
+  {
+   "id": "I8",
+   "title": "Evolved architecture",
+   "hypothesis": "An architecture found by self-change beats the hand-set one",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {
+     "modules": [
+      "recall",
+      "guided",
+      "skills"
+     ],
+     "ignition": 0.6,
+     "attention": "fixed",
+     "abstraction": true,
+     "broadcast": false,
+     "second_look": false,
+     "eviction": "oldest"
+    },
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {},
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.8427083333333334,
+    "baseline": 0.7979166666666666,
+    "gain": 0.04479166666666666,
+    "ci95": 0.03205018404598273,
+    "verdict": "better",
+    "only_variant": 65,
+    "only_baseline": 22,
+    "tasks": 960,
+    "solve": [
+     0.8427083333333334,
+     0.7979166666666666
+    ],
+    "cost": [
+     777.3635416666666,
+     786.6614583333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8364583333333333,
+    "baseline": 0.8541666666666666,
+    "gain": -0.017708333333333354,
+    "ci95": 0.012751732291429731,
+    "verdict": "worse",
+    "only_variant": 8,
+    "only_baseline": 25,
+    "tasks": 960,
+    "solve": [
+     0.8364583333333333,
+     0.8541666666666666
+    ],
+    "cost": [
+     758.8625000000001,
+     618.4302083333333
+    ]
+   }
+  },
+  {
+   "id": "I9",
+   "title": "Whole mind",
+   "hypothesis": "All mechanisms together solve more than the bare searcher",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "modules": [
+      "synth"
+     ],
+     "attention": "fixed",
+     "allocation": "equal",
+     "abstraction": false
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7520833333333333,
+    "gain": 0.04583333333333333,
+    "ci95": 0.025218500727346688,
+    "verdict": "better",
+    "only_variant": 94,
+    "only_baseline": 50,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7520833333333333
+    ],
+    "cost": [
+     786.6614583333333,
+     2335.1875
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.7520833333333333,
+    "gain": 0.10208333333333336,
+    "ci95": 0.022897234431652553,
+    "verdict": "better",
+    "only_variant": 112,
+    "only_baseline": 14,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.7520833333333333
+    ],
+    "cost": [
+     618.4302083333333,
+     1541.2822916666667
+    ]
+   }
+  },
+  {
+   "id": "I10",
+   "title": "Self-monitoring",
+   "hypothesis": "Self-model and confidence together add solves",
+   "metric": "solve",
+   "higher_is_better": true,
+   "variant": {
+    "changes": {},
+    "protocol": "std"
+   },
+   "baseline": {
+    "changes": {
+     "attention": "fixed",
+     "allocation": "equal",
+     "learn_self": false,
+     "ignition": 2.0
+    },
+    "protocol": "std",
+    "metric": "solve"
+   },
+   "familiar": {
+    "variant": 0.7979166666666666,
+    "baseline": 0.7677083333333334,
+    "gain": 0.03020833333333333,
+    "ci95": 0.036280750175003214,
+    "verdict": "no clear difference",
+    "only_variant": 66,
+    "only_baseline": 37,
+    "tasks": 960,
+    "solve": [
+     0.7979166666666666,
+     0.7677083333333334
+    ],
+    "cost": [
+     786.6614583333333,
+     2220.070833333333
+    ]
+   },
+   "unfamiliar": {
+    "variant": 0.8541666666666666,
+    "baseline": 0.8270833333333334,
+    "gain": 0.027083333333333348,
+    "ci95": 0.015506797932457099,
+    "verdict": "better",
+    "only_variant": 35,
+    "only_baseline": 9,
+    "tasks": 960,
+    "solve": [
+     0.8541666666666666,
+     0.8270833333333334
+    ],
+    "cost": [
+     618.4302083333333,
+     2015.7270833333334
+    ]
+   }
+  }
+ ],
+ "evolution": {
+  "best": {
+   "modules": [
+    "recall",
+    "guided",
+    "skills"
+   ],
+   "ignition": 0.6,
+   "attention": "fixed",
+   "abstraction": true,
+   "broadcast": false,
+   "second_look": false,
+   "eviction": "oldest"
+  },
+  "score": {
+   "solve": 0.8722222222222221,
+   "cost": 734.5833333333334,
+   "brier": 0.08884474712885981
+  },
+  "log": [
+   {
+    "generation": 1,
+    "tried": 9,
+    "front": 5,
+    "solve": 0.8361111111111109,
+    "cost": 866.3722222222223,
+    "brier": 0.11589326949067132
+   },
+   {
+    "generation": 2,
+    "tried": 16,
+    "front": 9,
+    "solve": 0.8361111111111111,
+    "cost": 819.4500000000002,
+    "brier": 0.11302283107850682
+   },
+   {
+    "generation": 3,
+    "tried": 23,
+    "front": 16,
+    "solve": 0.861111111111111,
+    "cost": 1106.2972222222222,
+    "brier": 0.10432944761422036
+   },
+   {
+    "generation": 4,
+    "tried": 31,
+    "front": 13,
+    "solve": 0.8638888888888888,
+    "cost": 891.5833333333335,
+    "brier": 0.09623097668887313
+   },
+   {
+    "generation": 5,
+    "tried": 37,
+    "front": 15,
+    "solve": 0.8638888888888888,
+    "cost": 891.5833333333335,
+    "brier": 0.09623097668887313
+   },
+   {
+    "generation": 6,
+    "tried": 45,
+    "front": 3,
+    "solve": 0.8666666666666666,
+    "cost": 657.5222222222222,
+    "brier": 0.08667783524289763
+   },
+   {
+    "generation": 7,
+    "tried": 52,
+    "front": 8,
+    "solve": 0.8666666666666666,
+    "cost": 657.5222222222222,
+    "brier": 0.08667783524289763
+   },
+   {
+    "generation": 8,
+    "tried": 58,
+    "front": 13,
+    "solve": 0.8722222222222221,
+    "cost": 734.5833333333334,
+    "brier": 0.08884474712885981
+   }
+  ],
+  "front": [
+   {
+    "genome": {
+     "modules": [
+      "recall"
+     ]
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "skills"
+     ],
+     "guide_top": 14
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "guided",
+      "skills",
+      "synth"
+     ],
+     "ignition": 0.6,
+     "attention": "fixed",
+     "abstraction": true,
+     "broadcast": false,
+     "second_look": false
+    },
+    "solve": 0.8666666666666666,
+    "cost": 657.5222222222222,
+    "brier": 0.08667783524289763
+   },
+   {
+    "genome": {
+     "modules": [
+      "skills"
+     ],
+     "guide_top": 14
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall"
+     ],
+     "guide_top": 14
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "skills"
+     ],
+     "guide_top": 14,
+     "eviction": "oldest"
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall"
+     ],
+     "guide_top": 14,
+     "skill_limit": 8
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "skills"
+     ],
+     "guide_top": 14,
+     "eviction": "oldest",
+     "attention": "fixed"
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "guided",
+      "skills"
+     ],
+     "ignition": 0.6,
+     "attention": "fixed",
+     "abstraction": true,
+     "broadcast": false,
+     "second_look": false,
+     "eviction": "oldest"
+    },
+    "solve": 0.8722222222222221,
+    "cost": 734.5833333333334,
+    "brier": 0.08884474712885981
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall"
+     ],
+     "allocation": "self"
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "skills"
+     ],
+     "guide_top": 14,
+     "cycles": 3
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "skills"
+     ],
+     "guide_top": 14,
+     "skill_limit": 8
+    },
+    "solve": 0.0,
+    "cost": 0.0,
+    "brier": 0.0
+   },
+   {
+    "genome": {
+     "modules": [
+      "recall",
+      "skills",
+      "numeric"
+     ],
+     "guide_top": 14
+    },
+    "solve": 0.6194444444444446,
+    "cost": 1264.2666666666667,
+    "brier": 0.08654133367458373
+   }
+  ]
+ }
+}

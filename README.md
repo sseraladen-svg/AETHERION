@@ -5,6 +5,12 @@
 **Where it stands:** an early first step. It is not AGI yet. It has a learned brain that solves small
 grid worlds, plus a set of small research experiments.
 
+## The mind
+`aetherion/ace` is one system with a shared workspace, self-model, confidence check, memory, skills,
+a small learned network and self-change. It learns programs from examples over numbers and lists, and
+does not need Claude. 30 paired experiments: `docs/ace_experiments.md`. What is missing: `docs/ace.md`.
+Try it in the Mind tab of the console.
+
 ## The agent
 The Agent tab of the console (`interface/mind.js`) takes any goal: it plans, gives steps to specialist
 roles, writes and runs JavaScript, searches the web, reviews its work and saves lessons. Its reasoning

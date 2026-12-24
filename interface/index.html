@@ -1,5 +1,5 @@
 <title>AETHERION console</title>
-<meta name="claude:search" content="A lab console for the AETHERION project. Draw small grid worlds, watch trained neural networks solve them step by step, follow the data flow, browse experiment results and ask Claude about them.">
+<meta name="claude:search" content="A lab console for the AETHERION project. Give its mind input and output examples, watch its modules share a workspace, browse 30 experiments, run the trained small brains and ask Claude about them.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&family=JetBrains+Mono&display=swap">
 <style>
@@ -43,6 +43,22 @@ svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mu
 <div class="mono">Goal: build AGI. State today: early agent plus small trained brains. Not AGI yet.</div>
 <nav id="tabs"></nav>
 
+<section id="mind" hidden>
+  <div class="card"><h2>Show AETHERION examples</h2>
+  <p class="mono">It works out a program from your examples and applies it to new inputs. This part runs in your page with no Claude. It handles whole numbers and lists only.</p>
+  <label for="aceShown">Examples, one per line: input -&gt; output</label>
+  <textarea id="aceShown" rows="4" style="width:100%;box-sizing:border-box;font-family:var(--m)" placeholder="[3,1,2] -> [1,2,3]"></textarea>
+  <label for="aceProbe">New inputs to answer, one per line</label>
+  <textarea id="aceProbe" rows="2" style="width:100%;box-sizing:border-box;font-family:var(--m)" placeholder="[7,1,6,3]"></textarea>
+  <div class="row"><button id="aceSolve" disabled>Solve</button><button id="aceSample">Try a sample</button><button id="aceReset">Reset what it learned</button></div>
+  <p class="error" id="aceError" role="alert"></p>
+  <div id="aceOut" aria-live="polite"></div>
+  <div class="row" id="aceJudge" hidden><span>Are the answers right?</span><button id="aceRight">Right</button><button id="aceWrong">Wrong</button></div>
+  <p class="mono" id="aceTaught" role="status"></p></div>
+  <div class="card" style="margin-top:12px"><h2>Inside the shared workspace</h2><p class="mono" id="aceSelf"></p><div class="scroll"><table id="aceTrace"></table></div></div>
+  <div class="card" style="margin-top:12px"><h2>30 experiments</h2><p class="mono">Each switches one mechanism on and off, over 16 seeds. These test functions only. None shows or measures consciousness.</p><div class="scroll"><table id="aceExp"></table></div></div>
+</section>
+
 <section id="agent" hidden>
   <div class="card"><h2>Give AETHERION a goal</h2>
   <p class="mono">It plans, hands steps to specialist roles, writes and runs code, searches the web, reviews its work and keeps lessons for next time. Claude is its reasoning model. It is not AGI, and it only acts inside this page.</p>
@@ -51,7 +67,7 @@ svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mu
   <div id="stream" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
 </section>
 
-<section id="lab" class="cols">
+<section id="lab" class="cols" hidden>
   <div class="card">
     <h2>World</h2>
     <div class="row">
@@ -100,12 +116,13 @@ svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mu
 </main>
 <script src="engine.js"></script>
 <script src="mind.js"></script>
+<script src="ace.js"></script>
 <script>
 const $=id=>document.getElementById(id), el=(t,text,cls)=>{const e=document.createElement(t); if(text!==undefined) e.textContent=text; if(cls) e.className=cls; return e;};
 let models=null, experiments=[], world, start, mind, timer=null, done=null;
 
 // ---------- tabs ----------
-const tabs={agent:"Agent",lab:"Small brain",map:"System map",results:"Results",claude:"Ask Claude"};
+const tabs={mind:"Mind",agent:"Agent",lab:"Small brain",map:"System map",results:"Results",claude:"Ask Claude"};
 for(const [id,name] of Object.entries(tabs)){const b=el("button",name); b.dataset.t=id; b.onclick=()=>show(id); $("tabs").append(b);}
 function show(id){for(const k in tabs){$(k).hidden=k!==id;} [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===id));}
 
@@ -283,7 +300,7 @@ $("forget").onclick=async()=>{if(running) return; await store.save([]); $("agent
     else $("agentState").textContent="Lessons will last only until you close the page.";
   }catch(e){} })();
 
-show("agent"); load(makeWorld("maze"));
+show("mind"); load(makeWorld("maze"));
 (async()=>{
   try{const raw=await (await fetch("weights.json")).json(); models={}; for(const k in raw) models[k]=decode(raw[k]); render();}
   catch(e){$("status").textContent="Could not load the trained brains. Reload the page to try again.";}
@@ -291,3 +308,4 @@ show("agent"); load(makeWorld("maze"));
 })();
 (async()=>{try{sample=window.claude?.use?await window.claude.use("sample"):null;}catch(e){sample=null;}})();
 </script>
+<script src="ace_ui.js"></script>

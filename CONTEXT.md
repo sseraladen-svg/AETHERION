@@ -1,5 +1,5 @@
 # CONTEXT
-Updated: 2026-12-22
+Updated: 2026-12-24
 
 ## Goal
 Build AGI with one learned brain. Current state is an early step, not AGI.
@@ -16,6 +16,9 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Unified mind (aetherion/ace): workspace, self-model, confidence, memory, skills, guide net, self-change
+- 30 experiments on it (docs/ace_experiments.md): whole mind beats bare search; self-model does not beat a plain average; recurrence hurts
+- Mind tab in the console (interface/ace.js, matches Python within 1 task in 100)
 - Agent (interface/mind.js): goal, plan, roles, code, search, review, lessons; uses Claude; tested with a stand-in model only
 - Web console in interface/ (runs the brains, shows data flow)
 - Partial-view brain with memory: memory helps only under tight step limits
@@ -39,6 +42,7 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
 
 ## Next
-1. Run the agent on real goals; keep a fixed set of goals and score it
-2. Test whether saved lessons improve that score
-3. Fix the small brain's world model
+1. Make recurrence resume searches instead of repeating them, then retest C8
+2. Self-model: better task measurements until it beats a plain success rate (C1)
+3. Self-change: search on unfamiliar tasks too (I8 overfits)
+4. Add a second task domain and test transfer across domains
