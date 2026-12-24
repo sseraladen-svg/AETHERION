@@ -16,6 +16,7 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Partial-view brain with memory: memory helps only under tight step limits
 - Code writer (aetherion/coder.py): reuse needs fewer attempts, does not solve more tasks
 - Learned brain (aetherion/brain.py): 99-100% on unused 6x6 worlds, one kind never trained
 - 37 experiments, research loop, dashboard, joined run, coverage checklist
@@ -36,6 +37,6 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
 
 ## Next
-1. Partial view of the world, and a brain with memory
+1. Larger partial-view worlds where memory is required; repeat with several training seeds
 2. Planning with the learned world model
 3. Measure faster learning of new world kinds

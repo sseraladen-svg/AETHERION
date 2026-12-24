@@ -17,13 +17,18 @@ One neural network that learns by trial and error. No movement rules are written
 
 Details: `docs/brain_results.md`. Code: `aetherion/brain.py`, `aetherion/world.py`.
 
+## Seeing only nearby cells
+`aetherion/memory_brain.py` sees just the 3x3 cells around it. With 60 steps, it solves 99-100% with or
+without memory. With only 16 steps, memory helps on key worlds (76.8% vs 68.2%; never-trained kind
+76.4% vs 66.4%). See `docs/memory_results.md`.
+
 ## Writing its own code
 `python -m aetherion.coder` searches for small list programs that fit examples, checks them on new
 inputs, and reuses them as building blocks. The result is in `aetherion/written.py`, the comparison in
 `docs/coder.md`. It combines fixed operations; it does not understand the task.
 
 ## Next milestones
-1. Hide part of the world, so the brain must remember.
+1. Larger hidden worlds, where memory is required.
 2. Plan ahead using its learned prediction of the world.
 3. Learn a new kind of world faster because of earlier ones.
 
@@ -54,7 +59,7 @@ no API key; uses a local Ollama model if one is running. Coverage: `docs/coverag
 
 ## Limits of the brain
 - 6x6 worlds, and it sees the whole world at once.
-- It has no memory between steps or worlds, and does not plan with its world model.
+- `brain.py` has no memory, and neither brain plans with its world model.
 
 ## Limits of the other parts
 - All experiments are toy problems. An "accepted" result holds only for that setup.

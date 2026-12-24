@@ -233,3 +233,16 @@ def test_coder_tasks_are_not_trivial():
     functions, rng = base_functions(), np.random.default_rng(0)
     for steps in TASKS:
         assert any(out for _, out in examples(steps, functions, rng, 50)), steps
+
+
+def test_partial_view_is_local_and_map_agent_solves():
+    pytest.importorskip("torch")
+    from aetherion.memory_brain import MapAgent, rate, window
+    world = World("maze", np.random.default_rng(0))
+    before = window(world).copy()
+    far = next(p for p in [(0, 0), (5, 5), (0, 5), (5, 0)]
+               if max(abs(p[0] - world.pos[0]), abs(p[1] - world.pos[1])) > 1 and p != world.goal)
+    world.walls ^= {far}
+    assert np.array_equal(window(world), before)
+    np.random.seed(0)
+    assert rate(MapAgent, [World("keydoor", np.random.default_rng(s)) for s in range(20)]) >= 0.9
