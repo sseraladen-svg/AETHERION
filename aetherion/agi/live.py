@@ -34,6 +34,14 @@ def exam(model, config, say=print):
 
 def live(model, config, cycles=0, exam_every=0, work="work", say=print, pause=60):
     """cycles=0 means until stopped."""
+    log, show = Path(config.agent.data) / "activity.jsonl", say
+
+    def say(text):  # also kept for the dashboard
+        show(text)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8", errors="replace") as file:
+            file.write(json.dumps({"time": time.strftime("%m-%d %H:%M"), "text": text.strip()}) + "\n")
+
     agent = Agent(model, config, saved_prompts(config), say=say)
     goals = Goals(agent.memory)
     can_run = config.agent.approval == "auto"

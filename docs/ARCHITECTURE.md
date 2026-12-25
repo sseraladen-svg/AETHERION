@@ -25,7 +25,7 @@ flowchart TD
 | Improves itself | rewrites instructions; writes code patches scored on a copy | `evolve.py`, `generations.py` | code changes wait for `promote` |
 
 Other parts: `llm.py` (model connection), `agent.py` (cycle), `workspace.py`, `memory.py`, `selfmodel.py`,
-`tools.py`, `bench.py` and `tasks.py` (measurement), `training.py`.
+`tools.py`, `bench.py` and `tasks.py` (measurement), `training.py`, `web.py` and `web.html` (dashboard).
 
 ## Set up (PowerShell)
 Needs Python 3.11 or newer. No other packages (pytest only for tests).
@@ -58,6 +58,7 @@ docker compose build
 docker compose run --rm agent doctor
 docker compose run --rm agent goal "your mission"
 docker compose up -d                          # works on goals, then practises; exam every 20 cycles
+docker compose logs web                       # dashboard address and token (http://localhost:8080)
 docker compose logs -f
 docker compose run --rm agent status
 ```

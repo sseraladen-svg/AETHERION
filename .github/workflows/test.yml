@@ -26,3 +26,5 @@ jobs:
       - run: docker compose build
       - run: docker compose run --rm agent status
       - run: docker compose run --rm agent --help
+      - run: docker compose up -d web && sleep 5 && curl -fsS http://localhost:8080/ | grep -q AETHERION
+      - run: 'curl -fsS -H "Authorization: Bearer $(cat agent_data/web_token)" http://localhost:8080/api/state | grep -q goals'

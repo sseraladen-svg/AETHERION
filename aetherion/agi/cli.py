@@ -15,6 +15,7 @@ from .goals import Goals
 from .live import exam, live
 from .memory import Memory
 from .selfmodel import CATEGORIES, SelfModel
+from .web import server as serve
 from .world import WorldModel
 from . import solver
 from .llm import ModelError, connect
@@ -69,6 +70,9 @@ def main(argv=None):
     standing.add_argument("--folder", default="work")
     test = sub.add_parser("exam", help="score on fixed tasks without learning from them")
     sub.add_parser("status", help="what it knows, its record and its goals")
+    web = sub.add_parser("web", help="dashboard in your browser")
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8080)
     apply = sub.add_parser("promote", help="apply a code change you have read")
     apply.add_argument("number", type=int)
     for command in (scored, evo, improve, standing, test):
@@ -85,6 +89,14 @@ def main(argv=None):
         sys.exit(0 if ok else f"Could not apply: {error}")
     if args.command == "status":
         return status(config)
+    if args.command == "web":
+        httpd, token = serve(config.agent.data, args.host, args.port)
+        print(f"Open http://localhost:{args.port}/#{token}  (keep this address private)", flush=True)
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        return
     if getattr(args, "run_code", False):
         config.agent.approval = "auto"
     model = connect(config.model)

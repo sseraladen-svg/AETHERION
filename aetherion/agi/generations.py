@@ -20,7 +20,7 @@ from .agent import Agent
 from .tasks import TASKS
 from .tools import clean_env
 
-PROTECTED = {"tools.py", "tasks.py", "bench.py", "config.py", "cli.py", "generations.py", "live.py",
+PROTECTED = {"tools.py", "web.py", "tasks.py", "bench.py", "config.py", "cli.py", "generations.py", "live.py",
              "__main__.py", "__init__.py"}
 SOURCE = Path(__file__).resolve().parent
 

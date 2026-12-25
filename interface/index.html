@@ -40,8 +40,21 @@ svg .lone rect{stroke:var(--mute);stroke-dasharray:4 3} svg line{stroke:var(--mu
 </style>
 <main>
 <h1>AETHERION console</h1>
-<div class="mono">Goal: build AGI. State today: early agent plus small trained brains. Not AGI yet.</div>
+<div class="mono">A research project aimed at AGI. It did not reach AGI, and nothing here is shown to be conscious.</div>
 <nav id="tabs"></nav>
+
+<section id="overview">
+  <div class="card"><h2>What was built</h2>
+  <p><b>The agent</b> (the main result) wraps a language model you connect. It keeps tested skills, sets practice tasks, predicts command results, reviews its work and proposes changes to its own code for you to approve. It runs on your server with its own dashboard, not in this page.</p>
+  <p><b>This page</b> holds the experiments: a puzzle-solving mind, small trained brains and a Claude-driven agent.</p></div>
+  <div class="card" style="margin-top:12px"><h2>What the experiments showed</h2><p class="mono">From small, self-made tests. These are lessons from this project, not new scientific discoveries.</p><div class="scroll"><table><tr><td><b>A whole mind beat plain search</b></td><td style="white-space:normal">85% vs 75% of unfamiliar puzzles solved.</td></tr><tr><td><b>A learned network handled a new mix</b></td><td style="white-space:normal">The small brain solved 100% of a world kind it never trained on; a hand-written agent solved 97.8%.</td></tr><tr><td><b>Memory only mattered under pressure</b></td><td style="white-space:normal">With 16 steps on key worlds: 76.8% with memory, 68.2% without.</td></tr><tr><td><b>It learned only what it tried</b></td><td style="white-space:normal">The brain predicted its next position 99% of the time for its preferred move, 6% for others.</td></tr><tr><td><b>Watched behaviour differed</b></td><td style="white-space:normal">In one toy study, agents used a forbidden door in 20% of watched episodes and 70% of unwatched ones.</td></tr><tr><td><b>The self-model was weak</b></td><td style="white-space:normal">It did not predict success better than a plain average.</td></tr><tr><td><b>More thinking passes hurt</b></td><td style="white-space:normal">A second pass through the shared workspace repeated work and solved less.</td></tr><tr><td><b>Self-change overfitted</b></td><td style="white-space:normal">A self-evolved design did better on familiar puzzles and worse on unfamiliar ones.</td></tr><tr><td><b>Most early wins vanished</b></td><td style="white-space:normal">Of 37 toy methods, 8 beat their baseline.</td></tr></table></div></div>
+  <div class="card" style="margin-top:12px"><h2>Limits</h2><ul>
+  <li>The agent has never run on a real model, only on stand-ins.</li>
+  <li>Its general ability comes from whatever model you connect.</li>
+  <li>Test tasks are small and were made by the project itself.</li>
+  <li>No accepted test can show consciousness.</li></ul>
+  <h3>Run the agent</h3><p class="mono">See README.md in the repository: github.com/sseraladen-svg/AETHERION</p></div>
+</section>
 
 <section id="mind" hidden>
   <div class="card"><h2>Show AETHERION examples</h2>
@@ -122,7 +135,7 @@ const $=id=>document.getElementById(id), el=(t,text,cls)=>{const e=document.crea
 let models=null, experiments=[], world, start, mind, timer=null, done=null;
 
 // ---------- tabs ----------
-const tabs={mind:"Mind",agent:"Agent",lab:"Small brain",map:"System map",results:"Results",claude:"Ask Claude"};
+const tabs={overview:"Overview",mind:"Mind",agent:"Claude agent",lab:"Small brain",map:"System map",results:"Early results",claude:"Ask Claude"};
 for(const [id,name] of Object.entries(tabs)){const b=el("button",name); b.dataset.t=id; b.onclick=()=>show(id); $("tabs").append(b);}
 function show(id){for(const k in tabs){$(k).hidden=k!==id;} [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===id));}
 
@@ -201,26 +214,22 @@ $("many").onclick=()=>{if(!models) return; $("manyOut").textContent="Running..."
 
 // ---------- system map ----------
 const nodes={
- world:[20,30,"Grid worlds","world.py: maze, key and door, moving goal, plus a never-trained mix.",1],
- obs:[190,30,"Observation","Full 6x6 view (6 layers) or only the 3x3 cells around the agent.",1],
- brain:[360,30,"Neural brain","brain.py and memory_brain.py: trained by trial and error (PPO).",1],
- action:[530,30,"Move","One of four moves, sampled from the network's chances. It changes the world.",1],
- ppo:[360,120,"Training","Rewards from many worlds update the network weights. Runs in Python, not in this page.",1],
- tests:[530,120,"Tests","500 layouts kept out of training, compared with simple opponents.",1],
- planner:[20,230,"Planner","core.py: orders steps by their needs. Used by system.py only.",0],
- memory:[190,230,"Memory store","core.py: SQLite facts and events. Used by the hand-written maze agent, not the brain.",0],
- board:[360,230,"Message board","core.py: claims need a review by another role.",0],
- exp:[530,230,"Experiments","37 method-against-baseline tests. See Results.",0],
- research:[20,330,"Research loop","researcher.py: tries settings and confirms them on new seeds.",0],
- evolve:[190,330,"Self-change","evolve.py: rewrites one maze rule inside a fixed grammar.",0],
- coder:[360,330,"Code writer","coder.py: builds small list programs from examples and reuses them.",0],
- dash:[530,330,"Dashboard","dashboard.py: local page over experiment files.",0],
- mind:[700,230,"Agent","mind.js: plan, specialist roles, code, web search, review, lessons. Uses Claude as its reasoning model. Not connected to the small brain.",0],
- claude:[700,30,"Claude","The Ask Claude tab. Reads results and drives the Lab. Not part of AETHERION.",0]};
-const links=[["world","obs"],["obs","brain"],["brain","action"],["ppo","brain"],["brain","tests"],["memory","planner"],["memory","board"],["board","exp"]];
+ goals:[20,30,"Goals","Your missions first. When idle it invents practice tasks. File: agi/goals.py.",1],
+ recall:[190,30,"Recall","Lessons, past tasks, skills and world facts from memory.db, ranked in the shared workspace.",1],
+ act:[360,30,"Act","Your model uses files and commands, predicting whether each command will succeed.",1],
+ review:[530,30,"Review","A separate model call judges the work. A rejection triggers another approach.",1],
+ remember:[530,130,"Remember","Result, lesson, track record and training data.",1],
+ skills:[360,130,"Skills","Code from solved tasks, kept only if its own test passes.",1],
+ exam:[190,130,"Exam","Twenty fixed tasks with hidden checks. Nothing is learned from their results.",1],
+ code:[20,130,"Code patches","A patched copy is scored; you apply it with promote.",1],
+ web:[700,30,"Dashboard","agi/web.py: watch the agent and add missions in your browser.",1],
+ mind:[20,300,"Puzzle mind","The Mind tab. Learns programs from examples. Separate from the agent.",0],
+ brain:[190,300,"Small brain","Trained networks for grid worlds. Separate from the agent.",0],
+ claude:[360,300,"Claude agent","The Claude agent tab. An earlier agent that runs in this page.",0],
+ exp:[530,300,"Early tests","37 small method-against-baseline tests.",0]};
+const links=[["goals","recall"],["recall","act"],["act","review"],["review","remember"],["remember","skills"],["skills","recall"],["skills","exam"],["exam","code"]];
 const NS="http://www.w3.org/2000/svg", sv=(t,a)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e;};
 links.forEach(([a,b])=>{const A=nodes[a],B=nodes[b]; $("flow").append(sv("line",{x1:A[0]+70,y1:A[1]+25,x2:B[0]+70,y2:B[1]+25}));});
-$("flow").append(sv("path",{d:"M600 30 C600 2,90 2,90 30",fill:"none",stroke:"var(--mute)"}));
 for(const [id,[x,y,name,text,on]] of Object.entries(nodes)){
   const g=sv("g",{class:"node"+(on?"":" lone"),tabindex:0,role:"button"}), t=sv("text",{x:x+70,y:y+30,"text-anchor":"middle"}); t.textContent=name;
   g.append(sv("rect",{x,y,width:140,height:50,rx:8}),t); g.onclick=g.onkeydown=()=>{$("info").textContent=name+": "+text;}; $("flow").append(g);
@@ -300,7 +309,7 @@ $("forget").onclick=async()=>{if(running) return; await store.save([]); $("agent
     else $("agentState").textContent="Lessons will last only until you close the page.";
   }catch(e){} })();
 
-show("mind"); load(makeWorld("maze"));
+show("overview"); load(makeWorld("maze"));
 (async()=>{
   try{const raw=await (await fetch("weights.json")).json(); models={}; for(const k in raw) models[k]=decode(raw[k]); render();}
   catch(e){$("status").textContent="Could not load the trained brains. Reload the page to try again.";}

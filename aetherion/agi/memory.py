@@ -15,7 +15,7 @@ def words(text):
 class Memory:
     def __init__(self, folder):
         Path(folder).mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(Path(folder) / "memory.db")
+        self.db = sqlite3.connect(Path(folder) / "memory.db", timeout=30)  # the dashboard reads it too
         self.db.execute("CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, kind TEXT, key TEXT, "
                         "text TEXT, data TEXT, created REAL, used INTEGER DEFAULT 0)")
 
