@@ -18,3 +18,11 @@ jobs:
         with:
           name: research
           path: docs/autonomous_research.md
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp aetherion.example.toml aetherion.toml && mkdir -p agent_data work && sudo chown -R 1000:1000 agent_data work
+      - run: docker compose build
+      - run: docker compose run --rm agent status
+      - run: docker compose run --rm agent --help
