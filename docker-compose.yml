@@ -1,0 +1,17 @@
+# 1. copy aetherion.example.toml aetherion.toml   2. mkdir agent_data work   3. docker compose up -d
+services:
+  agent:
+    build: .
+    environment:
+      - GLM_API_KEY
+    volumes:
+      - ./aetherion.toml:/srv/agent/aetherion.toml:ro
+      - ./agent_data:/srv/agent/agent_data
+      - ./work:/srv/agent/work
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach a model server running on the same machine
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 2g
+    pids_limit: 256

@@ -5,34 +5,27 @@ It is an architecture aimed at general ability. It is not proven AGI and makes n
 
 ```mermaid
 flowchart TD
-    T[Task] --> P[Perceive: recall lessons, past tasks, skills]
-    P --> W[Shared workspace: most important items first]
-    S[Self-model: checked record per task type] --> W
-    W --> A[Assess: category, confidence, plan, unknowns]
-    A --> W
-    W --> X[Act: model calls tools in a loop]
-    X <--> F[Files, commands, skills, memory]
+    G[Goals: yours first, else practice it invents] --> P[Recall lessons, skills, world facts]
+    P --> A[Assess: category, confidence, plan]
+    A --> X[Act: predict, run, compare]
     X --> R[Review by a separate model call]
-    R -- rejected, with the reason --> W
-    R --> C[Check: a test the model never sees]
-    C --> M[Reflect and remember]
-    M --> S
-    M --> Mem[(memory.db)]
-    Mem --> P
-    B[Bench: 20 checked tasks] --> E[Evolve instructions / propose code patch]
-    E -- kept only if tuning and held-out scores hold up --> X
+    R -- rejected --> Y[Try another approach] --> X
+    R -- accepted --> M[Remember: lesson, record, tested skill, training data]
+    M --> P
+    M --> E[Exam: fixed tasks, learns nothing]
+    E --> C[Code patch: scored on a copy, you promote it]
 ```
 
-| Part | File | What it does | To extend |
+| Capability | How it is done | File | Its limit |
 |---|---|---|---|
-| Model connection | `llm.py` | z.ai, local servers, or copy and paste | add a backend with `chat()` |
-| Cognitive cycle | `agent.py` | assess, act, review, check, reflect | edit `PROMPTS` or `run` |
-| Shared workspace | `workspace.py` | ranks what the model sees, within a size limit | change salience |
-| Memory | `memory.py` | episodes, lessons, skills in SQLite | replace `search` with embeddings |
-| Self-model | `selfmodel.py` | pass rate and overconfidence from checked results | more categories |
-| Tools | `tools.py` | files, commands, skills, recall | add a spec and a method |
-| Measurement | `tasks.py`, `bench.py` | 20 tasks, variants that switch parts off | add your own tasks |
-| Self-improvement | `evolve.py` | rewrites instructions; proposes code patches | |
+| Learns skills and keeps them | code from solved tasks, saved only if its test passes | `skills.py` | the model changes only if you fine-tune it |
+| Unfamiliar problems | up to 3 other approaches when the reviewer rejects one | `solver.py` | only as good as the model |
+| Sets its own goals | splits your mission; invents practice tasks at the edge of its record | `goals.py`, `live.py` | it writes its own practice checks |
+| Predicts results | states success or failure before each command and is scored | `world.py` | commands only, not the wider world |
+| Improves itself | rewrites instructions; writes code patches scored on a copy | `evolve.py`, `generations.py` | code changes wait for `promote` |
+
+Other parts: `llm.py` (model connection), `agent.py` (cycle), `workspace.py`, `memory.py`, `selfmodel.py`,
+`tools.py`, `bench.py` and `tasks.py` (measurement), `training.py`.
 
 ## Set up (PowerShell)
 Needs Python 3.11 or newer. No other packages (pytest only for tests).
@@ -55,15 +48,39 @@ python -m aetherion.agi evolve --rounds 3 --run-code
 python -m aetherion.agi improve "make recall find related lessons better"
 ```
 
+## Run it on a server (Docker, recommended)
+```bash
+cp aetherion.example.toml aetherion.toml      # model on the same machine: http://host.docker.internal:8000/v1
+mkdir -p agent_data work
+sudo chown -R 1000:1000 agent_data work       # Linux only; the container runs as user 1000
+export GLM_API_KEY=your-key                   # leave out for a local model without a key
+docker compose build
+docker compose run --rm agent doctor
+docker compose run --rm agent goal "your mission"
+docker compose up -d                          # works on goals, then practises; exam every 20 cycles
+docker compose logs -f
+docker compose run --rm agent status
+```
+It runs until you stop it (`docker compose down`) and uses your model the whole time, so set a spending limit.
+
+Code changes: `docker compose run --rm agent evolve-code "goal" --run-code`. Read the patch in
+`agent_data/generations/`, apply it **on the server, not in the container** with
+`git apply agent_data/generations/001.patch`, then `docker compose up -d --build`.
+
+A local model on Linux must listen on an address the container can reach, not only 127.0.0.1.
+
+`agent_data/training.jsonl` collects successful runs. To change the model itself, fine-tune it on that file
+with your own tools, then point the config at the new model and compare with `exam --run-code`.
+
 ## Safety
-- Every command is shown and needs your `y` unless you change `approval`.
-- File tools cannot leave the task folder. **Commands can:** nothing sandboxes them.
-- Keys are removed from the environment of commands and checks. This does not protect key files on disk.
-- Self-improvement never edits the live code. `improve` writes a patch for you to read.
+- Outside Docker, every command needs your `y` unless you set `approval = "auto"` or pass `--run-code`.
+- File tools cannot leave the task folder. **Commands can.** Docker limits the damage to the mounted folders.
+- Model-written code has network access, and you should assume it could reach your API key. Use a
+  limited key. During `evolve-code` scoring, the unreviewed candidate receives the key.
+- Checks can be tricked by deliberately hostile code. Read results that matter.
+- A patch is only applied by you. Read it: a higher score can come from gaming the tasks.
 
 ## Limits
-- Not yet run against a real GLM model; tested with stand-ins and a local fake server.
-- The 20 tasks are small. A strong model may pass nearly all of them; add harder ones before judging parts.
-- With so few tasks, a difference of one or two tasks between variants can be chance.
-- The workspace, memory search and self-model are simple first versions.
-- Not included: vision, speech, robotics, training of any model.
+- Not proven AGI. Its ability comes mostly from the model you connect.
+- Not yet run against a real model; tested with stand-ins and a local fake server. The container is not yet built.
+- The 20 exam tasks are small. Add harder ones in `tasks.py`.

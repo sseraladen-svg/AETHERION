@@ -17,7 +17,8 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 
 ## Done
 - Main path: agent architecture (aetherion/agi, docs/ARCHITECTURE.md) around the user's GLM model; no training
-- Agent architecture not yet run on a real model
+- Added goals, practice, world model, tested skills, retries, gated self-patching, Docker
+- Not yet run on a real model; container not yet built
 - Unified mind (aetherion/ace): workspace, self-model, confidence, memory, skills, guide net, self-change
 - 30 experiments on it (docs/ace_experiments.md): whole mind beats bare search; self-model does not beat a plain average; recurrence hurts
 - Mind tab in the console (interface/ace.js, matches Python within 1 task in 100)
@@ -44,6 +45,6 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
 
 ## Next
-1. User connects GLM, runs `doctor`, then `bench` for model_only and full
-2. Add harder tasks until model_only fails some
-3. Improve the part that the scores show is weakest
+1. User adds server and model: docker compose build, doctor, exam
+2. Add harder exam tasks until the model alone fails some
+3. Fix whatever the first real runs break

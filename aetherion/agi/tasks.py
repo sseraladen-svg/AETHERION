@@ -1,6 +1,7 @@
 """Twenty tasks with checks the agent never sees. Even numbers are for tuning, odd numbers are held out."""
 from __future__ import annotations
 
+import secrets
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -20,15 +21,20 @@ class Task:
 
     def setup(self, folder):
         for name, text in self.files.items():
-            (Path(folder) / name).write_text(text, encoding="utf-8")
+            target = Path(folder) / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
 
     def verify(self, folder):
+        """The check must run to its last line; exiting early with success does not count."""
+        done_mark = secrets.token_hex(16)
+        script = f"{self.check}\nprint({done_mark!r})\n"  # sent on stdin, so tested code cannot read it from argv
         try:
-            done = subprocess.run([sys.executable, "-c", self.check], cwd=folder, capture_output=True, timeout=30,
-                                  stdin=subprocess.DEVNULL, env=clean_env())
-        except subprocess.TimeoutExpired:
+            done = subprocess.run([sys.executable, "-"], input=script, cwd=folder, capture_output=True, text=True,
+                                  errors="replace", timeout=30, env=clean_env())
+        except (subprocess.TimeoutExpired, ValueError):
             return False
-        return done.returncode == 0
+        return done.returncode == 0 and done_mark in done.stdout
 
 
 def function_task(name, prompt, module, check, code, files=None):

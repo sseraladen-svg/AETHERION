@@ -11,7 +11,7 @@ extra = { thinking = { type = "enabled" }, reasoning_effort = "high" }
 # 2) Your own local server (vLLM, SGLang, llama.cpp, LM Studio; Ollama uses port 11434)
 # [model]
 # backend = "openai"
-# base_url = "http://localhost:8000/v1"
+# base_url = "http://localhost:8000/v1"      # inside Docker: http://host.docker.internal:8000/v1
 # name = "the model name your server shows"
 
 # 3) Only the z.ai web page: you copy and paste by hand. Good for one task, far too slow for bench.

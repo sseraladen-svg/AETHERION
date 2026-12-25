@@ -4,11 +4,15 @@ from __future__ import annotations
 import json
 import platform
 import re
+from pathlib import Path
 from dataclasses import dataclass, field
 
 from .llm import ModelError
 from .memory import Memory
 from .selfmodel import CATEGORIES, SelfModel
+from .skills import Skills
+from .training import keep
+from .world import WorldModel
 from .tools import Tools
 from .workspace import Workspace
 
@@ -50,6 +54,10 @@ class Outcome:
     verified: bool | None = None
     steps: int = 0
     log: list = field(default_factory=list)
+    stopped: bool = False
+    files: str = ""
+    stated: float | None = None
+    trace: tuple | None = None
 
 
 class Agent:
@@ -59,12 +67,18 @@ class Agent:
         self.prompts = {**PROMPTS, **(prompts or {})}
         self.memory = Memory(self.config.data)
         self.self_model = SelfModel(self.memory)
+        self.world = WorldModel(self.memory)
+        self.skills = Skills(self.memory, self.config)
         self.ask = ask
         self.say = say
+        self._trace = None
 
     def _one(self, system, user):
         reply = self.model.chat([{"role": "system", "content": system}, {"role": "user", "content": user}])
         return reply["content"]
+
+    def ask_json(self, system, user):
+        return read_json(self._one(system, user))
 
     def _perceive(self, task):
         c, space = self.config, Workspace(self.config.context_chars)
@@ -74,6 +88,8 @@ class Agent:
                 space.post("lesson", item["text"], 0.8)
             for item in self.memory.search("episode", task, 2):
                 space.post("past task", item["text"], 0.5)
+        if c.predict and self.world.describe():
+            space.post("world model", self.world.describe(), 0.6)
         if c.use_skills:
             for item in self.memory.search("skill", task):
                 space.post("skill", f"{item['key']}: {item['text']}\n{item['data']['code']}", 0.7)
@@ -87,6 +103,8 @@ class Agent:
             system += "\n\n" + TEXT_PROTOCOL + json.dumps(specs)
         messages = [{"role": "system", "content": system},
                     {"role": "user", "content": f"TASK:\n{task}\n\nWORKSPACE:\n{space.broadcast()}"}]
+        outcome.stopped = False
+        self._trace = (messages, specs)
         for _ in range(self.config.max_steps):
             reply = self.model.chat(messages, specs)
             messages.append(reply["message"])
@@ -100,14 +118,19 @@ class Agent:
                     messages.append({"role": "user", "content": f"TOOL RESULT ({call['name']}):\n{result}"})
                 else:
                     messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+        outcome.stopped = True
         return "Stopped: step limit reached before the task was finished."
 
-    def run(self, task, folder=".", check=None):
+    def run(self, task, folder=".", check=None, goal=None, remember=True):
         """check: optional function(folder) -> bool that decides success without trusting the model."""
         c = self.config
-        outcome = Outcome(task)
-        tools = Tools(folder, self.memory, c, self.ask)
+        outcome = Outcome(goal or task)
+        tools = Tools(folder, self.memory, c, self.ask, self.world)
         space = self._perceive(task)
+        had_skills = (Path(folder) / "skills").exists()
+        if c.use_skills and not had_skills:
+            for item in self.skills.install(task, folder):
+                space.post("skill file", f"skills/{item['key']}.py is ready to import: {item['text']}", 0.75)
         if c.use_self_model:
             guess = read_json(self._one(self.prompts["assess"] % list(CATEGORIES),
                                         f"TASK:\n{task}\n\n{space.broadcast()}"))
@@ -132,13 +155,23 @@ class Agent:
                 break
             self.say(f"  reviewer: {verdict.get('problem', '')}")
             space.post("reviewer", f"The last attempt was rejected: {verdict.get('problem', '')}", 1.0)
-        outcome.verified = check(folder) if check else None
+        outcome.files = self._evidence(tools)[:6000]
+        if c.use_skills and not had_skills:
+            self.skills.remove(folder)
         outcome.log = tools.log
+        outcome.stated, outcome.trace = stated, self._trace
+        outcome.verified = check(folder) if check else None
+        if remember:
+            self.remember(outcome)
+        return outcome
+
+    def remember(self, outcome):
+        if outcome.verified and outcome.trace:
+            keep(self.config.data, *outcome.trace)
         try:
-            self._remember(outcome, stated)
+            self._remember(outcome, outcome.stated)
         except ModelError as error:  # the work is done; never lose it because the lesson call failed
             self.say(f"  could not write a lesson: {error}")
-        return outcome
 
     def _evidence(self, tools):
         parts, left = [], 12000

@@ -34,6 +34,8 @@ class Agent:
     use_skills: bool = True
     use_self_model: bool = True
     data: str = "agent_data"
+    strategies: int = 3              # different approaches to try before giving up
+    predict: bool = True             # state what each command should do, and score it
 
 
 @dataclass

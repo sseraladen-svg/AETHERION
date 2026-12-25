@@ -17,9 +17,11 @@ SPECS = [
     spec("list_files", "List files under a folder", path="folder, '.' for the task folder"),
     spec("read_file", "Read a text file", path="file path"),
     spec("write_file", "Create or replace a text file", path="file path", content="full file content"),
-    spec("run_command", "Run a shell command in the task folder and get its output", command="the command"),
+    spec("run_command", "Run a shell command in the task folder and get its output", command="the command",
+         expect="what you predict: success or failure"),
     spec("save_skill", "Keep a reusable piece of code for future tasks", name="short_name",
-         description="what it does and when to use it", code="the code"),
+         description="what it does and when to use it", code="module source",
+         test="python code that imports the module by name and asserts it works"),
     spec("recall", "Search long-term memory", query="what to look for"),
 ]
 
@@ -55,7 +57,8 @@ def shell(command, folder, timeout):
 
 
 class Tools:
-    def __init__(self, folder, memory, settings, ask=input):
+    def __init__(self, folder, memory, settings, ask=input, world=None):
+        self.world = world
         self.folder = Path(folder).resolve()
         self.memory = memory
         self.settings = settings
@@ -98,7 +101,7 @@ class Tools:
         target.write_text(content, encoding="utf-8")
         return f"wrote {len(content)} characters to {path}"
 
-    def run_command(self, command):
+    def run_command(self, command, expect=""):
         policy = self.settings.approval
         if policy == "ask":
             if self.ask(f"\nThe agent wants to run:\n  {command}\nAllow? [y/N] ").strip().lower() != "y":
@@ -106,11 +109,25 @@ class Tools:
         elif policy != "auto":
             return "error: running commands is turned off"
         output = shell(command, self.folder, self.settings.command_timeout)
-        return "error: the command took too long and was stopped" if output is None else output
+        result = "error: the command took too long and was stopped" if output is None else output
+        if self.world and self.settings.predict:
+            forecast = self.world.forecast(command)
+            if self.world.observe(command, str(expect), result.startswith("exit code 0")) is False:
+                result += "\nSURPRISE: you predicted the opposite. Work out why before going on."
+            if forecast:
+                result += f"\nHistory: {forecast}."
+        return result
 
-    def save_skill(self, name, description, code):
-        self.memory.add("skill", name, description, {"code": code})
-        return f"saved skill {name}"
+    def save_skill(self, name, description, code, test):
+        from .skills import Skills
+
+        consent = False
+        if self.settings.approval == "ask":
+            question = f"\nTo save a skill, its test must run:\n{code}\n--- test ---\n{test}\nAllow? [y/N] "
+            consent = self.ask(question).strip().lower() == "y"
+        if Skills(self.memory, self.settings).add(name, description, code, test, consent):
+            return f"saved skill {name}"
+        return "error: not saved. The name must be snake_case and the test must be allowed to run and pass."
 
     def recall(self, query):
         found = [f"{kind}: {i['key']}: {i['text']}" + (f"\n{i['data']['code']}" if "code" in i["data"] else "")
