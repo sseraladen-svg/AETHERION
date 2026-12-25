@@ -1,0 +1,23 @@
+# Copy this file to aetherion.toml and keep ONE [model] block.
+
+# 1) z.ai API. Put the key in an environment variable, never in this file:
+#    PowerShell:  $env:GLM_API_KEY = "your key"
+[model]
+backend = "openai"
+base_url = "https://api.z.ai/api/paas/v4"
+name = "glm-5.3"
+extra = { thinking = { type = "enabled" }, reasoning_effort = "high" }
+
+# 2) Your own local server (vLLM, SGLang, llama.cpp, LM Studio; Ollama uses port 11434)
+# [model]
+# backend = "openai"
+# base_url = "http://localhost:8000/v1"
+# name = "the model name your server shows"
+
+# 3) Only the z.ai web page: you copy and paste by hand. Good for one task, far too slow for bench.
+# [model]
+# backend = "manual"
+
+[agent]
+approval = "ask"    # "ask" before each command, "auto", or "deny"
+max_steps = 30

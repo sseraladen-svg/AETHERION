@@ -6,3 +6,7 @@ __pycache__/
 docs/board.db
 docs/research.db
 ace_memory.db
+aetherion.toml
+agent_data/
+work/
+prompt_for_model.txt

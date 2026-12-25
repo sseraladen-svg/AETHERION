@@ -5,6 +5,10 @@
 **Where it stands:** an early first step. It is not AGI yet. It has a learned brain that solves small
 grid worlds, plus a set of small research experiments.
 
+## The agent architecture (start here)
+`aetherion/agi` wraps a language model (GLM or any OpenAI-compatible server) with a shared workspace,
+memory, self-model, review, tools, a benchmark and self-improvement. Setup: `docs/ARCHITECTURE.md`.
+
 ## The mind
 `aetherion/ace` is one system with a shared workspace, self-model, confidence check, memory, skills,
 a small learned network and self-change. It learns programs from examples over numbers and lists, and

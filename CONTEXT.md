@@ -1,5 +1,5 @@
 # CONTEXT
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 ## Goal
 Build AGI with one learned brain. Current state is an early step, not AGI.
@@ -16,6 +16,8 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - docs/experiment_log.md: latest results
 
 ## Done
+- Main path: agent architecture (aetherion/agi, docs/ARCHITECTURE.md) around the user's GLM model; no training
+- Agent architecture not yet run on a real model
 - Unified mind (aetherion/ace): workspace, self-model, confidence, memory, skills, guide net, self-change
 - 30 experiments on it (docs/ace_experiments.md): whole mind beats bare search; self-model does not beat a plain average; recurrence hurts
 - Mind tab in the console (interface/ace.js, matches Python within 1 task in 100)
@@ -42,7 +44,6 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 - Self-modification (aetherion/evolve.py): rewrites one maze rule; no gain on the current rule, improved a weak one
 
 ## Next
-1. Make recurrence resume searches instead of repeating them, then retest C8
-2. Self-model: better task measurements until it beats a plain success rate (C1)
-3. Self-change: search on unfamiliar tasks too (I8 overfits)
-4. Add a second task domain and test transfer across domains
+1. User connects GLM, runs `doctor`, then `bench` for model_only and full
+2. Add harder tasks until model_only fails some
+3. Improve the part that the scores show is weakest
