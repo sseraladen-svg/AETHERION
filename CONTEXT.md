@@ -18,7 +18,7 @@ Python 3.11+, NumPy, PyTorch (brain only), SQLite, pytest
 ## Done
 - Main path: agent architecture (aetherion/agi, docs/ARCHITECTURE.md) around the user's GLM model; no training
 - Added goals, practice, world model, tested skills, retries, gated self-patching, Docker
-- Not yet run on a real model; container not yet built
+- Not yet run on a real model; container builds and starts in CI
 - Unified mind (aetherion/ace): workspace, self-model, confidence, memory, skills, guide net, self-change
 - 30 experiments on it (docs/ace_experiments.md): whole mind beats bare search; self-model does not beat a plain average; recurrence hurts
 - Mind tab in the console (interface/ace.js, matches Python within 1 task in 100)

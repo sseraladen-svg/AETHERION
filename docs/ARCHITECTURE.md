@@ -82,5 +82,5 @@ with your own tools, then point the config at the new model and compare with `ex
 
 ## Limits
 - Not proven AGI. Its ability comes mostly from the model you connect.
-- Not yet run against a real model; tested with stand-ins and a local fake server. The container is not yet built.
+- Not yet run against a real model; tested with stand-ins and a local fake server. GitHub builds and starts the container, but no model has run inside it.
 - The 20 exam tasks are small. Add harder ones in `tasks.py`.
