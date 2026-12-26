@@ -12,7 +12,7 @@ plugged into, plus a set of experiments on smaller systems built along the way. 
 | Puzzle mind (`aetherion/ace`) | learns programs from examples; workspace, self-model, confidence, memory, self-change | 30 experiments |
 | Small brains (`aetherion/brain.py`) | neural networks trained on grid worlds | tested on unused worlds |
 | Early research (`aetherion/*.py`) | 37 toy method tests, code writer, rule evolution, safety study | small scale |
-| Console (`interface/`) | browser page to try the mind and brains | runs locally |
+| Console (`interface/`) | browser page: overview, try the puzzle mind, experiment results | runs locally |
 
 ## Run the agent on a server
 You supply a server with Docker and a model with an OpenAI-compatible address.
@@ -64,7 +64,8 @@ Summary and numbers: [docs/FINDINGS.md](docs/FINDINGS.md).
 ```powershell
 pip install -e ".[dev,brain]"
 python -m pytest -q
-python -m http.server 8000 -d interface     # then open http://localhost:8000
+python -m http.server 8000 -d interface     # console, at http://localhost:8000
+node interface/check_ace.js                 # browser copy of the mind matches Python
 ```
 
 ## Documents

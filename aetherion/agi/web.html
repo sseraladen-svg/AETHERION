@@ -4,110 +4,178 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AETHERION dashboard</title>
+<link rel="icon" href="data:,">
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--fg:#15232b;--mute:#5d7079;--line:#d8e0e4;--accent:#0b7285;--ok:#2b8a3e;--bad:#b23a48}
-@media(prefers-color-scheme:dark){:root{--bg:#0f171b;--card:#17242a;--fg:#e3eef1;--mute:#91a6af;--line:#2a3a41;--accent:#3bc9db;--ok:#69db7c;--bad:#ff8791;color-scheme:dark}}
+:root{--bg:#f5f7f9;--surface:#fff;--sunk:#eef2f5;--fg:#111c24;--mute:#556671;--line:#dbe3e9;--accent:#0e6f8e;--on-accent:#fff;--good:#1f7a43;--bad:#b0303f}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1318;--surface:#131d24;--sunk:#0f181e;--fg:#e6eef2;--mute:#93a7b2;--line:#25343e;--accent:#4cc3e0;--on-accent:#06222b;--good:#6fd596;--bad:#ff8d98;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;padding:16px}
-main{max-width:1000px;margin:0 auto;display:grid;gap:12px}
-h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.mute{color:var(--mute)}.done{color:var(--ok)}.stuck,.error{color:var(--bad)}
-textarea,input{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
-button{font:inherit;background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:7px 16px;cursor:pointer;margin-top:8px}
-button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-pre{overflow-x:auto;font:12px/1.45 ui-monospace,monospace;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-ul{list-style:none;padding:0;margin:0}li{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}li:last-child{border:0}
-.log{max-height:280px;overflow:auto}
-svg{width:100%;height:90px}polyline{fill:none;stroke:var(--accent);stroke-width:2}circle{fill:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:16px}
+header{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.brand{font-weight:700;letter-spacing:.08em}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:500}
+nav a[aria-current=page]{background:var(--sunk);color:var(--fg)}
+.status{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--good)}.dot.off{background:var(--bad)}
+main.wrap{padding-block:20px 48px;display:grid;gap:16px}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:0 0 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stats div{background:var(--surface);padding:12px 16px}.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.view{display:grid;gap:16px;min-width:0}
+.mute{color:var(--mute)}.error{color:var(--bad);margin:8px 0 0}
+textarea,input{width:100%;font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{resize:vertical}
+button{font:600 13px system-ui,sans-serif;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:disabled{opacity:.5}
+a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}li:first-child{border-top:0}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:8px;color:var(--mute)}
+.chip.done{color:var(--good)}.chip.stuck{color:var(--bad)}
+summary{cursor:pointer;color:var(--mute)}
+pre{margin:8px 0 0;padding:12px;background:var(--sunk);border-radius:8px;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+#activity time{color:var(--mute);margin-right:12px;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:110px}polyline{fill:none;stroke:var(--accent);stroke-width:2}circle{fill:var(--accent)}line{stroke:var(--line)}
+.login{max-width:420px;margin:10vh auto;width:100%}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-<header><h1>AETHERION dashboard</h1><div class="mute">An agent around your model. It is not proven AGI.</div></header>
-<div class="card" id="login" hidden><h2>Enter the access token</h2>
-<p class="mute">It is printed when the dashboard starts, and saved in agent_data/web_token (on Linux, read it with sudo).</p>
-<form id="loginForm"><input id="token" type="password" autocomplete="off" aria-label="Access token"><button>Open</button></form>
-<p class="error" id="loginError" role="alert"></p></div>
-<div id="app" hidden style="display:grid;gap:12px">
-  <div class="stats">
-    <div class="card"><span class="mute">Tasks done</span><b id="tasks">0</b></div>
-    <div class="card"><span class="mute">Skills kept</span><b id="skillCount">0</b></div>
-    <div class="card"><span class="mute">Last exam</span><b id="exam">none</b></div>
-    <div class="card"><span class="mute">Predictions right</span><b id="world">none</b></div>
+<header hidden id="bar"><div class="wrap">
+  <span class="brand">AETHERION</span>
+  <nav aria-label="Views"><a href="#missions">Missions</a><a href="#activity-view">Activity</a><a href="#knowledge">Knowledge</a><a href="#approvals">Approvals</a></nav>
+  <span class="status" role="status"><span class="dot" id="dot"></span><span id="conn">Connecting</span><button id="signOut" type="button">Sign out</button></span>
+</div></header>
+<main class="wrap">
+  <form class="panel login" id="login" hidden>
+    <h1>Sign in to AETHERION</h1>
+    <p class="mute">Paste the access token. It is printed when the dashboard starts and saved in agent_data/web_token.</p>
+    <input id="token" type="password" autocomplete="off" aria-label="Access token" required>
+    <div class="row"><button class="primary">Sign in</button></div>
+    <p class="error" id="loginError" role="alert"></p>
+  </form>
+
+  <div id="app" class="view" hidden>
+    <div class="stats">
+      <div><span class="mute">Tasks done</span><b id="tasks">0</b></div>
+      <div><span class="mute">Skills kept</span><b id="skillCount">0</b></div>
+      <div><span class="mute">Last exam</span><b id="exam">-</b></div>
+      <div><span class="mute">Predictions right</span><b id="world">-</b></div>
+    </div>
+
+    <section class="view" data-view="missions">
+      <form class="panel" id="goalForm">
+        <h2><label for="mission">New mission</label></h2>
+        <textarea id="mission" rows="3" maxlength="9000" placeholder="Build a command-line tool that finds duplicate files, with tests" required></textarea>
+        <div class="row"><button class="primary" id="add">Add mission</button><span class="mute" id="goalNote" role="status">The running agent picks up missions in order.</span></div>
+      </form>
+      <div class="panel"><h2>Missions</h2><ul id="goals"></ul></div>
+    </section>
+
+    <section class="view" data-view="activity-view" hidden>
+      <div class="panel"><h2>Exam score</h2><div id="chart"></div></div>
+      <div class="panel"><h2>Latest activity</h2><ul id="activity"></ul></div>
+    </section>
+
+    <section class="view" data-view="knowledge" hidden>
+      <div class="panel"><h2>Record by task type</h2><ul id="record"></ul></div>
+      <div class="panel"><h2>Skills</h2><ul id="skills"></ul></div>
+      <div class="panel"><h2>Lessons</h2><ul id="lessons"></ul></div>
+    </section>
+
+    <section class="view" data-view="approvals" hidden>
+      <div class="panel"><h2>Proposed code changes</h2>
+      <p class="mute">Read a patch before applying it. Apply it on the server with: git apply agent_data/generations/NUMBER.patch</p>
+      <ul id="patches"></ul></div>
+    </section>
   </div>
-  <div class="card"><h2>Give it a mission</h2>
-    <form id="goalForm"><textarea id="mission" rows="3" aria-label="Mission" placeholder="Example: build a command-line tool that finds duplicate files, with tests"></textarea><button>Add mission</button></form>
-    <p class="mute" id="goalNote" role="status">The running agent (the live command) picks it up.</p>
-    <ul id="goals"></ul></div>
-  <div class="card"><h2>Exam score over time</h2><div id="chart"></div></div>
-  <div class="card"><h2>What it is doing</h2><ul id="activity" class="log"></ul></div>
-  <div class="card"><h2>Record by task type</h2><ul id="record"></ul></div>
-  <div class="card"><h2>Skills it has learned</h2><ul id="skills"></ul></div>
-  <div class="card"><h2>Lessons</h2><ul id="lessons" class="log"></ul></div>
-  <div class="card"><h2>Code changes waiting for your approval</h2><ul id="patches"></ul></div>
-</div>
 </main>
 <script>
+"use strict";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e;};
-let token="", timer=null, seen="";
-try{token=sessionStorage.getItem("t")||"";}catch(e){}
+const VIEWS=["missions","activity-view","knowledge","approvals"];
+let token="", timer=null, seen="", open=new Set();
+const store={get(){try{return sessionStorage.getItem("t")||""}catch(e){return ""}}, set(v){try{v?sessionStorage.setItem("t",v):sessionStorage.removeItem("t")}catch(e){}}};
+
 function fill(id,items,empty,make){
   const list=$(id); list.textContent="";
   if(!items.length) list.append(el("li",empty,"mute"));
   for(const item of items){const li=el("li"); make(li,item); list.append(li);}
 }
-function fold(li,title,body){const d=el("details"); d.append(el("summary",title),el("pre",body)); li.append(d);}
+function fold(li,key,title,body){          // stays open across refreshes
+  const d=el("details"); d.open=open.has(key);
+  d.ontoggle=()=>d.open?open.add(key):open.delete(key);
+  d.append(el("summary",title),el("pre",body)); li.append(d);
+}
 function chart(exams){
   const box=$("chart"); box.textContent="";
   if(!exams.length){box.append(el("p","No exam yet. Run: aetherion exam --run-code","mute")); return;}
-  const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");
-  svg.setAttribute("viewBox","0 0 600 90"); svg.setAttribute("role","img");
-  svg.setAttribute("aria-label",`Exam scores, latest ${Math.round(exams[exams.length-1].score*100)} percent`);
-  const pts=exams.map((p,i)=>[exams.length===1?300:10+i*580/(exams.length-1), 80-p.score*70]);
-  const line=document.createElementNS(ns,"polyline"); line.setAttribute("points",pts.map(p=>p.join(",")).join(" ")); svg.append(line);
-  pts.forEach(([x,y])=>{const c=document.createElementNS(ns,"circle"); c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r",3); svg.append(c);});
-  box.append(svg,el("p",exams.slice(-5).map(p=>`${p.time}: ${Math.round(p.score*100)}%`).join("   "),"mute"));
+  const ns="http://www.w3.org/2000/svg", node=(t,a)=>{const e=document.createElementNS(ns,t); for(const k in a)e.setAttribute(k,a[k]); return e;};
+  const pts=exams.map((p,i)=>[exams.length===1?300:10+i*580/(exams.length-1), 100-p.score*90]);
+  const svg=node("svg",{viewBox:"0 0 600 110",role:"img","aria-label":"Exam scores over time, scale 0 to 100 percent"});
+  [10,55,100].forEach(y=>svg.append(node("line",{x1:0,x2:600,y1:y,y2:y})));
+  svg.append(node("polyline",{points:pts.map(p=>p.join(",")).join(" ")}));
+  pts.forEach(([cx,cy])=>svg.append(node("circle",{cx,cy,r:3.5})));
+  box.append(svg,el("p",exams.slice(-4).map(p=>`${p.time}: ${Math.round(p.score*100)}%`).join("    "),"mute"));
 }
 function render(s){
   $("tasks").textContent=s.tasks_done; $("skillCount").textContent=s.skills.length;
-  $("exam").textContent=s.exams.length?Math.round(s.exams[s.exams.length-1].score*100)+"%":"none";
-  $("world").textContent=s.world.predictions?Math.round(s.world.accuracy*100)+"%":"none";
-  fill("goals",[...s.goals].reverse(),"No missions yet.",(li,g)=>{li.append(el("b",g.status+" ",g.status),el("span",g.text)); if(g.report) fold(li,"report",g.report);});
+  $("exam").textContent=s.exams.length?Math.round(s.exams[s.exams.length-1].score*100)+"%":"-";
+  $("world").textContent=s.world.predictions?Math.round(s.world.accuracy*100)+"%":"-";
+  fill("goals",[...s.goals].reverse(),"No missions yet. Add one above.",(li,g)=>{li.append(el("span",g.status,"chip "+g.status),el("span",g.text)); if(g.report)fold(li,"goal"+g.id,"Report",g.report);});
   chart(s.exams);
-  fill("activity",[...s.activity].reverse(),"Nothing yet. Start the live command.",(li,a)=>li.append(el("span",a.time+"  ","mute"),el("span",a.text)));
-  fill("record",Object.entries(s.record),"Nothing has been checked yet.",(li,[name,r])=>li.textContent=`${name}: ${r.checked} checked, about ${Math.round(r.success_rate*100)}% passed`);
-  fill("skills",s.skills,"None yet.",(li,k)=>fold(li,`${k.name}: ${k.description}`,k.code));
-  fill("lessons",[...s.lessons].reverse(),"None yet.",(li,t)=>li.textContent=t);
-  fill("patches",s.patches,"None.",(li,p)=>fold(li,p.name,p.text));
+  fill("activity",[...s.activity].reverse(),"Nothing yet. Start the agent with: aetherion live --run-code",(li,a)=>li.append(el("time",a.time),el("span",a.text)));
+  fill("record",Object.entries(s.record),"No checked results yet.",(li,[name,r])=>{li.textContent=`${name}: ${r.checked} checked, about ${Math.round(r.success_rate*100)}% passed`;});
+  fill("skills",s.skills,"No skills yet. They are kept after a practice task passes.",(li,k)=>{li.append(el("b",k.name),el("div",k.description)); fold(li,"skill"+k.name,"Code",k.code);});
+  fill("lessons",[...s.lessons].reverse(),"No lessons yet.",(li,t)=>{li.textContent=t;});
+  fill("patches",s.patches,"Nothing is waiting for approval.",(li,p)=>fold(li,p.name,p.name,p.text));
 }
-function showLogin(message){clearInterval(timer); $("app").hidden=true; $("login").hidden=false; $("loginError").textContent=message||"";}
+function status(cls,text){$("dot").className="dot "+cls; $("conn").textContent=text;}
+function route(){
+  const view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"missions";
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==view);
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+}
+function showLogin(message){clearInterval(timer); token=""; store.set(""); seen=""; $("app").hidden=$("bar").hidden=true; $("login").hidden=false; $("loginError").textContent=message||"";}
+function call(path,options={}){return fetch(path,{...options,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"}});}
 async function load(){
   try{
-    const r=await fetch("/api/state",{headers:{Authorization:"Bearer "+token}});
-    if(r.status===401) return showLogin(token?"That token is not right.":"");
-    if(!r.ok) return;
-    const text=await r.text();
-    $("login").hidden=true; $("app").hidden=false;
-    if(text!==seen){seen=text; render(JSON.parse(text));}   // redraw only on change, so open details stay open
-  }catch(e){$("goalNote").textContent="Cannot reach the dashboard server.";}
+    const r=await call("/api/state");
+    if(r.status===401) return showLogin("That token is not right.");
+    $("login").hidden=true; $("app").hidden=$("bar").hidden=false;
+    if(!r.ok) return status("off","Server busy, retrying");
+    const text=await r.text(); store.set(token);
+    status("on","Connected");
+    if(text!==seen){render(JSON.parse(text)); seen=text;}
+  }catch(e){
+    if($("app").hidden){$("login").hidden=false; $("loginError").textContent="Cannot reach the server.";}
+    else status("off","Server unreachable, retrying");
+  }
 }
-function start(){clearInterval(timer); seen=""; load(); timer=setInterval(load,5000);}
-$("loginForm").onsubmit=e=>{e.preventDefault(); token=$("token").value.trim(); try{sessionStorage.setItem("t",token);}catch(x){} start();};
+function start(){clearInterval(timer); load(); timer=setInterval(load,5000);}
+$("login").onsubmit=e=>{e.preventDefault(); token=$("token").value.trim(); $("token").value=""; start();};
+$("signOut").onclick=()=>showLogin("");
 $("goalForm").onsubmit=async e=>{
   e.preventDefault(); const mission=$("mission").value.trim(); if(!mission) return;
+  $("add").disabled=true;
   try{
-    const r=await fetch("/api/goal",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({mission})});
-    if(r.ok){$("mission").value=""; $("goalNote").textContent="Added."; load();}
+    const r=await call("/api/goal",{method:"POST",body:JSON.stringify({mission})});
+    if(r.ok){$("mission").value=""; $("goalNote").textContent="Mission added."; load();}
     else $("goalNote").textContent=(await r.json()).error;
-  }catch(x){$("goalNote").textContent="Could not send it. Try again.";}
+  }catch(x){$("goalNote").textContent="Could not send it. Check the server and try again.";}
+  $("add").disabled=false;
 };
-if(location.hash.length>1){token=location.hash.slice(1); history.replaceState(null,"",location.pathname); try{sessionStorage.setItem("t",token);}catch(x){}}
-start();
+addEventListener("hashchange",()=>{ if(location.hash.length>20) return; route(); });
+if(location.hash.length>20){token=location.hash.slice(1); history.replaceState(null,"",location.pathname);}
+else token=store.get();
+route(); token?start():showLogin("");
 </script>
 </body>
 </html>
